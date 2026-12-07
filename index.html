@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Project Core — Advanced Industry 0.10</title>
+<style>
+:root{--bg:#07111c;--panel:rgba(11,23,36,.96);--panel2:#102437;--line:rgba(112,167,197,.22);--text:#e7f4fa;--muted:#8ba8ba;--cyan:#4ce1e6;--mint:#65edc2;--gold:#f3bd68;--danger:#ff7777}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input{font:inherit}
+#app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 48%,#102b3d 0%,#081724 48%,#050d16 100%)}
+.topbar{height:72px;flex:0 0 72px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:rgba(5,13,22,.94);z-index:5;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.brand{display:flex;align-items:center;gap:9px;min-width:220px;flex:0 0 220px}.brandmark{width:40px;height:40px;border:1px solid rgba(76,225,230,.55);border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(76,225,230,.16),rgba(76,225,230,.025));box-shadow:inset 0 0 18px rgba(76,225,230,.08),0 0 18px rgba(76,225,230,.08)}.brandmark svg{width:27px;height:27px}.brandname{font-size:14px;font-weight:850;letter-spacing:.11em;line-height:1.1;white-space:nowrap}.brandtag{font-size:9px;color:var(--muted);letter-spacing:.16em;margin-top:5px}
+.topstatus{display:flex;gap:5px;align-items:center;flex:1 1 0;min-width:0;overflow:hidden}.statuschip{display:flex;align-items:center;gap:5px;padding:6px 7px;min-width:0;border:1px solid var(--line);border-radius:9px;background:rgba(16,36,55,.62);font-size:10px;color:var(--muted);white-space:nowrap}.statuschip strong{color:#dcecf4;font-size:11px;letter-spacing:.04em}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}.topactions{display:flex;gap:5px;flex:0 0 auto}.topactions .btn{padding:8px 9px;font-size:9px}.btn{border:1px solid rgba(102,168,195,.28);background:linear-gradient(180deg,#173247,#102638);color:#dff6fc;padding:9px 12px;border-radius:8px;font-size:10px;font-weight:750;letter-spacing:.05em;cursor:pointer;transition:.15s ease}.btn:hover{border-color:rgba(76,225,230,.7);background:linear-gradient(180deg,#1d4258,#15344a);transform:translateY(-1px)}.btn.primary{background:linear-gradient(180deg,#1c8990,#14626f);border-color:rgba(101,237,224,.55);color:white}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.workspace{position:relative;flex:1;min-height:0;overflow:hidden}#world{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#world.dragging{cursor:grabbing}
+.panel{position:absolute;top:16px;bottom:16px;width:278px;background:linear-gradient(160deg,rgba(13,29,44,.97),rgba(8,20,32,.96));border:1px solid rgba(106,163,190,.27);border-radius:13px;z-index:2;box-shadow:0 16px 44px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.025);overflow:hidden;display:flex;flex-direction:column;backdrop-filter:blur(12px)}.leftpanel{left:16px}.rightpanel{right:16px;width:306px}.panelhead{padding:15px 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.eyebrow{font-size:9px;letter-spacing:.19em;color:#7ca4b9;font-weight:800}.paneltitle{font-size:15px;font-weight:820;letter-spacing:.04em;margin-top:5px}.iconbadge{width:33px;height:33px;border:1px solid rgba(76,225,230,.35);border-radius:9px;background:rgba(76,225,230,.08);display:grid;place-items:center;color:var(--cyan);font-size:17px}.panelbody{padding:14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#29485a transparent}
+.corecard{padding:13px;border-radius:11px;border:1px solid rgba(76,225,230,.28);background:linear-gradient(145deg,rgba(24,70,81,.34),rgba(12,34,48,.5));position:relative;overflow:hidden}.corecard:after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(76,225,230,.08);border-radius:50%;right:-68px;top:-68px;box-shadow:0 0 0 14px rgba(76,225,230,.025),0 0 0 29px rgba(76,225,230,.02)}.coretag{color:var(--mint);font-size:9px;letter-spacing:.15em;font-weight:850}.corelabel{font-size:19px;font-weight:850;margin-top:7px;letter-spacing:.02em}.subtext{font-size:10px;color:var(--muted);line-height:1.5}.statrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:10px;color:var(--muted)}.statrow strong{color:#e7f5f9;font-size:11px}.meter{height:6px;border-radius:20px;background:#1b3547;overflow:hidden;margin-top:7px}.meter span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#28aeb7,#69efc8);border-radius:20px;box-shadow:0 0 12px rgba(76,225,230,.4);transition:width .2s}.sectionlabel{font-size:9px;color:#7fa2b6;letter-spacing:.16em;font-weight:850;margin:17px 0 8px}.infoGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.infoBox{padding:9px;border:1px solid var(--line);border-radius:9px;background:rgba(19,41,58,.55)}.infoBox small{display:block;font-size:8px;color:var(--muted);letter-spacing:.06em}.infoBox strong{display:block;font-size:14px;margin-top:5px;color:#e7f5fa}.notice{margin-top:11px;padding:9px 10px;border-radius:8px;background:rgba(243,189,104,.08);border:1px solid rgba(243,189,104,.2);font-size:9px;line-height:1.5;color:#d6c09c}.notice.good{background:rgba(101,237,194,.07);border-color:rgba(101,237,194,.22);color:#a9e9d3}.nameinput{width:100%;border:1px solid var(--line);background:#091a28;color:#e9f6fa;border-radius:8px;padding:9px 10px;font-size:11px;outline:none;margin-top:7px}.nameinput:focus{border-color:rgba(76,225,230,.65);box-shadow:0 0 0 3px rgba(76,225,230,.08)}
+.tabrow{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tab{padding:8px 7px;text-align:center;border:1px solid var(--line);border-radius:8px;background:rgba(17,38,55,.7);font-size:9px;color:#b4cad5;font-weight:750;cursor:pointer}.tab.active{border-color:rgba(76,225,230,.55);background:rgba(39,139,147,.18);color:#8cf4ed}.builditem{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(17,38,55,.56);margin-top:8px;color:var(--text);cursor:pointer;transition:.14s}.builditem:hover{border-color:rgba(76,225,230,.55);background:rgba(25,61,79,.72)}.builditem.selected{border-color:#57dedc;background:rgba(37,132,137,.2);box-shadow:0 0 0 1px rgba(76,225,230,.12),inset 0 0 22px rgba(76,225,230,.045)}.builditem.coretile{border-color:rgba(101,237,194,.35);background:rgba(38,115,96,.1);cursor:default}.itemicon{width:39px;height:39px;flex:0 0 39px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(76,225,230,.16),rgba(76,225,230,.035));border:1px solid rgba(76,225,230,.22);color:var(--cyan);font-size:20px}.itemname{display:block;font-size:10px;font-weight:800}.itemdesc{display:block;font-size:9px;color:var(--muted);margin-top:4px;line-height:1.35}.locked{margin-left:auto;font-size:8px;letter-spacing:.1em;color:#8da6b5;border:1px solid rgba(137,164,180,.2);padding:4px 6px;border-radius:5px;white-space:nowrap}.toolhint{font-size:9px;color:#9ab5c4;line-height:1.45;margin-top:10px;padding:9px;border-radius:8px;background:rgba(4,15,25,.48);border:1px solid rgba(112,167,197,.14)}
+.legend{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:1;display:flex;gap:14px;align-items:center;padding:9px 12px;border:1px solid rgba(104,162,190,.2);border-radius:9px;background:rgba(6,17,27,.82);color:#8aa7b8;font-size:8px;letter-spacing:.06em;backdrop-filter:blur(8px);white-space:nowrap}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}.coord{position:absolute;right:336px;bottom:15px;color:#7895a8;font-size:9px;z-index:1;background:rgba(6,17,27,.72);padding:8px 10px;border-radius:7px;border:1px solid var(--line)}.toast{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:4;max-width:min(560px,70%);padding:10px 15px;border-radius:9px;background:rgba(8,25,38,.95);border:1px solid rgba(76,225,230,.36);box-shadow:0 8px 26px #0006;color:#c9f8f0;font-size:11px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .18s}.toast.show{opacity:1}.hiddenpanel{display:none!important}
+.bottombar{height:34px;flex:0 0 34px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-top:1px solid var(--line);background:rgba(5,13,22,.94);font-size:8px;color:#718fa2;letter-spacing:.06em}
+@media(max-width:1250px){.topstatus .statuschip:nth-child(1),.topstatus .statuschip:nth-child(2){display:none}}
+@media(max-width:1100px){.panel{width:245px}.rightpanel{width:270px}.brand{min-width:205px}.topstatus .statuschip:nth-child(3){display:none}.coord{right:286px}.statuschip{padding:7px 8px}}
+@media(max-width:760px){.topbar{height:62px;flex-basis:62px;padding:0 9px;gap:8px}.brand{min-width:0}.brandtag{display:none}.brandname{font-size:12px}.topstatus{display:none}.topactions .btn{padding:8px}.panel{top:8px;bottom:8px;width:210px}.leftpanel{left:8px}.rightpanel{right:8px;width:220px}.legend{bottom:7px;left:50%;font-size:7px;gap:7px}.coord{display:none}.bottombar{font-size:7px;padding:0 8px}.toast{top:8px}}
+@media(max-width:520px){.rightpanel{width:205px}.leftpanel{width:185px}.legend{display:none}.brandmark{width:34px;height:34px}.topactions .btn{font-size:8px;padding:7px}}
+
+.modalShade{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:18px;background:rgba(2,8,14,.64);backdrop-filter:blur(5px)}.modalShade.hiddenpanel{display:none!important}.modalCard{width:min(430px,calc(100vw - 30px));border:1px solid rgba(76,225,230,.38);border-radius:16px;background:linear-gradient(155deg,rgba(15,35,52,.99),rgba(7,19,30,.99));box-shadow:0 24px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.035);overflow:hidden}.modalHeader{display:flex;align-items:center;justify-content:space-between;padding:17px 19px 14px;border-bottom:1px solid var(--line)}.modalTitle{font-size:18px;font-weight:850;letter-spacing:.02em;margin-top:5px}.modalClose{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#102638;color:#d8f2f8;font-size:22px;line-height:1;cursor:pointer}.modalBody{padding:18px 19px 19px}.modalStat{display:flex;justify-content:space-between;gap:12px;margin:0 0 11px;font-size:10px;color:var(--muted)}.modalStat strong{color:#e5f6fa;font-size:11px}.outputSetting{margin-top:19px;padding:15px;border:1px solid rgba(76,225,230,.23);border-radius:12px;background:rgba(20,57,70,.38)}.outputLabel{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:9px;font-weight:850;letter-spacing:.12em;color:#8eb4c4}.outputLabel strong{font-size:13px;letter-spacing:0;color:#8df4d7}.outputSetting input[type=range]{width:100%;margin:17px 0 4px;accent-color:#57e1d1;cursor:pointer}.rangeEnds{display:flex;justify-content:space-between;color:#82a4b5;font-size:9px}.modalTip{margin-top:14px;padding:10px 11px;border:1px solid rgba(112,167,197,.14);border-radius:9px;background:rgba(3,14,23,.45);font-size:10px;line-height:1.55;color:#9bb8c7}.modalActions{display:flex;justify-content:flex-end;margin-top:16px}.modalActions .btn{min-width:100px}
+.miniLine{font-size:9px;color:#9bb7c7;line-height:1.45;margin-top:5px}.bankEdit,.gearEdit{font-size:9px}.resourceNote{color:#f0c277}
+
+/* v0.8 interface safety: canvas is always behind interactive panels. */
+.workspace{
+  isolation:isolate;
+  background-color:#081724;
+  background-image:
+    linear-gradient(rgba(102,169,194,.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(102,169,194,.075) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 48%, #102b3d 0%, #081724 48%, #050d16 100%);
+  background-size:42px 42px,42px 42px,100% 100%;
+}
+#world{z-index:0;background:transparent;}
+.panel{z-index:20!important;pointer-events:auto!important;}
+#corePanel{z-index:20!important;}
+#buildPanel{z-index:21!important;isolation:isolate;}
+.panelhead,.panelbody{position:relative;z-index:1;pointer-events:auto;}
+.panel button,.panel input,.panel .tab,.panel .builditem{pointer-events:auto;}
+.panel .builditem,.panel .tab{position:relative;z-index:2;}
+.legend,.coord{z-index:5;pointer-events:none;}
+.toast{z-index:30;pointer-events:none;}
+.modalShade{z-index:50;}
+.panel button:focus-visible,.panel input:focus-visible{outline:2px solid #65edc2;outline-offset:2px;}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 2.8 27.4 9.4v13.2L16 29.2 4.6 22.6V9.4L16 2.8Z" stroke="#55e5e8" stroke-width="1.5"/><path d="M16 8 22.2 11.6v7.2L16 22.4l-6.2-3.6v-7.2L16 8Z" stroke="#8af4dc" stroke-width="1.4"/><path d="M16 11.5v9M11.2 14.2l9.6 5.5M20.8 14.2l-9.6 5.5" stroke="#55e5e8" stroke-width="1.2"/></svg></div>
+      <div><div class="brandname">PROJECT CORE</div><div class="brandtag">2D BASE BUILDER · PRODUCTION & RESOURCE NETWORK 0.10</div></div>
+    </div>
+    <div class="topstatus">
+      <div class="statuschip"><span class="dot"></span><strong>CORE ONLINE</strong></div>
+      <div class="statuschip">CORE OUTPUT <strong id="topRate">5.0 /s</strong></div>
+      <div class="statuschip">BUILD ENERGY <strong id="topStored">10 energy</strong></div>
+      <div class="statuschip">BANK STORAGE <strong id="topBankStored">0 / 0</strong></div>
+      <div class="statuschip">ADVANCED POINTS <strong id="topAdvancedPoints">0</strong></div>
+      <div class="statuschip">WORLD <strong>200 × 200 GRID</strong></div>
+    </div>
+    <div class="topactions"><button class="btn" id="togglePanels">HIDE PANELS</button><button class="btn" id="cancelTool">CANCEL TOOL</button><button class="btn primary" id="resetView">RESET VIEW</button></div>
+  </header>
+  <main class="workspace" id="workspace">
+    <canvas id="world" aria-label="2D base building grid with a Power Core, generators, battery banks and directed power wires"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modalShade hiddenpanel" id="batteryModal" role="presentation">
+      <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="batteryModalTitle">
+        <div class="modalHeader">
+          <div><div class="eyebrow">BATTERY BANK CONTROL</div><div class="modalTitle" id="batteryModalTitle">Set Output Limit</div></div>
+          <button class="modalClose" id="closeBatteryModal" aria-label="Close battery controls">×</button>
+        </div>
+        <div class="modalBody">
+          <div class="modalStat"><span>ENERGY STORED</span><strong id="modalStored">0 / 1,000</strong></div>
+          <div class="modalStat"><span>CHARGING INPUT</span><strong id="modalInput">0.0 energy/sec</strong></div>
+          <div class="modalStat"><span>ACTUAL OUTPUT</span><strong id="modalActualOutput">0.0 energy/sec · NOT CONNECTED</strong></div>
+          <div class="outputSetting">
+            <div class="outputLabel"><span>ENERGY OUTPUT TO NEXT BUILDING</span><strong><span id="modalOutputValue">1</span> energy / second</strong></div>
+            <input id="batteryOutputSlider" type="range" min="1" max="100" step="1" value="1" aria-label="Battery energy output per second" />
+            <div class="rangeEnds"><span>1 / sec</span><span>100 / sec</span></div>
+          </div>
+          <div class="modalTip">Use the slider or press ← / → (also ↑ / ↓) to adjust by exactly 1 energy per second. Every second, this bank tries to send the selected amount from its own stored energy through its output wire. If it has less than the full amount, it sends nothing and does not partially drain. A connected Generator doubles the energy it receives. Each Battery Bank stores energy separately.</div>
+          <div class="modalActions"><button class="btn primary" id="doneBatteryModal">DONE</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="modalShade hiddenpanel" id="gearModal" role="presentation">
+      <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="gearModalTitle">
+        <div class="modalHeader">
+          <div><div class="eyebrow">GEAR STORAGE CONTROL</div><div class="modalTitle" id="gearModalTitle">Set Gear Output</div></div>
+          <button class="modalClose" id="closeGearModal" aria-label="Close gear storage controls">×</button>
+        </div>
+        <div class="modalBody">
+          <div class="modalStat"><span>GEARS STORED</span><strong id="gearModalStored">0 / 1,000</strong></div>
+          <div class="modalStat"><span>GEAR INPUT</span><strong id="gearModalInput">0.0 gears/sec</strong></div>
+          <div class="modalStat"><span>ACTUAL OUTPUT</span><strong id="gearModalActualOutput">0 gears/sec · NOT CONNECTED</strong></div>
+          <div class="outputSetting">
+            <div class="outputLabel"><span>GEARS TO SEND EACH SECOND</span><strong><span id="gearOutputValue">4</span> gears / second</strong></div>
+            <input id="gearOutputSlider" type="range" min="1" max="100" step="1" value="4" aria-label="Gear output per second" />
+            <div class="rangeEnds"><span>1 / sec</span><span>100 / sec</span></div>
+          </div>
+          <div class="modalTip">Use the slider or arrow keys to change the output by exactly 1 gear per second. This storage only sends the full selected amount when it has enough gears at the start of a second. If it has fewer gears, it sends nothing and keeps them stored.</div>
+          <div class="modalActions"><button class="btn primary" id="doneGearModal">DONE</button></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel leftpanel" id="corePanel">
+      <div class="panelhead"><div><div class="eyebrow">CENTRAL HUB</div><div class="paneltitle">Power Core</div></div><div class="iconbadge">ϟ</div></div>
+      <div class="panelbody">
+        <div class="corecard">
+          <div class="coretag">● SYSTEM ONLINE</div>
+          <div class="corelabel" id="coreNameLabel">Power Core</div>
+          <div class="subtext">The heart of your base. It starts with 10 Build Energy and sends 5 energy/sec through its power output. Generators double their incoming power. Each Battery Bank stores its own energy separately.</div>
+          <div class="statrow"><span>Wire generation</span><strong>5.0 energy / sec</strong></div>
+          <div class="statrow"><span>Core build reserve</span><strong id="coreReserveStat">10 / 10</strong></div>
+          <div class="meter"><span id="coreMeter" style="width:100%"></span></div>
+        </div>
+        <div class="sectionlabel">POWER NETWORK</div>
+        <div class="infoGrid">
+          <div class="infoBox"><small>GENERATION</small><strong id="coreGenStat">5.0 /s</strong></div>
+          <div class="infoBox"><small>ACTIVE GENERATORS</small><strong id="activeGenStat">0</strong></div>
+          <div class="infoBox"><small>BATTERY BANKS</small><strong id="bankCountStat">0</strong></div>
+          <div class="infoBox"><small>CONNECTED BUILDINGS</small><strong id="connectedStat">0</strong></div>
+        </div>
+        <div class="sectionlabel">BUILD ENERGY AVAILABLE</div>
+        <div class="statrow"><span>Core reserve + bank storage</span><strong id="buildEnergyStat">10 / 10</strong></div>
+        <div class="meter"><span id="buildEnergyMeter" style="width:100%"></span></div>
+        <div class="subtext">Build Energy is the total construction reserve in the Core plus the energy stored in all Battery Banks. Each bank still keeps its own separate storage; a Generator draws only from the particular bank connected to it.</div>
+        <div class="sectionlabel">STORED ENERGY · BATTERY BANKS</div>
+        <div class="statrow"><span>Total stored</span><strong id="storedStat">0 / 0</strong></div>
+        <div class="meter"><span id="storedMeter"></span></div>
+        <div class="statrow"><span>Charging rate</span><strong id="chargeRateStat">0.0 / sec</strong></div>
+        <div class="statrow"><span>Actual battery output</span><strong id="batteryOutputStat">0 / sec</strong></div>
+        <div class="sectionlabel">CORE NAME</div>
+        <input class="nameinput" id="coreName" maxlength="24" value="Power Core" aria-label="Power Core name" />
+        <button class="btn primary" id="saveCoreName" style="width:100%;margin-top:7px">SAVE CORE NAME</button>
+        <div class="notice good" id="networkNotice">Power Core is generating 5 energy/sec. Connect its output to a Generator or Battery Bank to store energy.</div>
+        <div class="sectionlabel">GENERATOR STAGES</div>
+        <div id="generatorList" class="subtext">No Generators installed yet.</div>
+        <div class="sectionlabel">BATTERY BANKS</div>
+        <div id="bankList" class="subtext">No Battery Banks installed yet.</div>
+        <div class="sectionlabel">GEAR FACTORIES</div>
+        <div id="gearFactoryList" class="subtext">No Gear Factories installed yet.</div>
+        <div class="sectionlabel">GEAR STORAGE</div>
+        <div id="gearStorageList" class="subtext">No Gear Storages installed yet.</div>
+        <div class="sectionlabel">ASSEMBLY GEAR FACTORIES</div>
+        <div id="assemblyFactoryList" class="subtext">No Assembly Gear Factories installed yet.</div>
+        <div class="sectionlabel">DELIVERY DRONES</div>
+        <div id="deliveryDroneList" class="subtext">No Delivery Drones installed yet.</div>
+        <div class="sectionlabel">CIRCUIT FACTORIES</div>
+        <div id="circuitFactoryList" class="subtext">No Circuit Factories installed yet.</div>
+        <div class="sectionlabel">ALLOY FOUNDRIES</div>
+        <div id="alloyFoundryList" class="subtext">No Alloy Foundries installed yet.</div>
+      </div>
+    </aside>
+    <aside class="panel rightpanel" id="buildPanel">
+      <div class="panelhead"><div><div class="eyebrow">CONSTRUCTION</div><div class="paneltitle">Build & Connect</div></div><div class="iconbadge">⌘</div></div>
+      <div class="panelbody">
+        <div class="tabrow" id="categoryTabs">
+          <button class="tab active" data-category="power">POWER</button><button class="tab" data-category="core">CORE</button><button class="tab" data-category="structures">STRUCTURES</button><button class="tab" data-category="logistics">LOGISTICS</button><button class="tab" data-category="advanced">ADVANCED</button>
+        </div>
+        <div id="powerItems">
+          <div class="sectionlabel">POWER BUILDINGS</div>
+          <button class="builditem" data-tool="generator"><span class="itemicon">ϟ</span><span><span class="itemname">Power Generator</span><span class="itemdesc">2 × 2 · Cost: 15 energy · Doubles wire input (×2)</span></span><span class="locked">15 ENERGY</span></button>
+          <button class="builditem" data-tool="battery"><span class="itemicon">▤</span><span><span class="itemname">Battery Bank</span><span class="itemdesc">2 × 2 · Cost: 10 energy · Stores 1,000</span></span><span class="locked">10 ENERGY</span></button>
+          <div class="sectionlabel">CONNECTION TOOL</div>
+          <button class="builditem" data-tool="wire"><span class="itemicon">⌁</span><span><span class="itemname">Power Wire</span><span class="itemdesc">Output port → input port · Directional</span></span><span class="locked">WIRE</span></button>
+          <div class="toolhint" id="toolHint">Choose a building, then click an empty spot to place it. Select Power Wire to connect ports. With no build tool selected, hover a Battery Bank and press E to set its output. Hover a building and press Delete to remove it.</div>
+        </div>
+        <div id="coreItems" hidden>
+          <div class="sectionlabel">STARTING STRUCTURE</div>
+          <div class="builditem coretile"><span class="itemicon">ϟ</span><span><span class="itemname">Power Core</span><span class="itemdesc">3 × 3 · Starts with 10 build energy · Outputs 5 energy/sec</span></span><span class="locked" style="color:#79edc5;border-color:#35765e">BUILT</span></div>
+          <div class="notice good">The Core begins with 10 Build Energy and outputs 5 energy/sec. Connect Core or a charged Battery Bank → Generator(s) → Battery Bank. Each Generator doubles the rate it receives. Every Battery Bank stores up to 1,000 energy separately and can output stored energy to a downstream Generator.</div>
+        </div>
+        <div id="structureItems" hidden>
+          <div class="sectionlabel">PRODUCTION BUILDINGS</div>
+          <button class="builditem" data-tool="gearFactory"><span class="itemicon">⚙</span><span><span class="itemname">Gear Factory</span><span class="itemdesc">2 × 2 · Cost: 25 Build Energy · Uses 2 E/s · Makes 1 Gear/s</span></span><span class="locked">25 ENERGY</span></button>
+          <button class="builditem" data-tool="gearStorage"><span class="itemicon">▧</span><span><span class="itemname">Gear Storage</span><span class="itemdesc">2 × 2 · Cost: 20 Build Energy · Stores 1,000 Gears · E: output</span></span><span class="locked">20 ENERGY</span></button>
+          <button class="builditem" data-tool="assemblyFactory"><span class="itemicon">4→1</span><span><span class="itemname">Assembly Gear Factory</span><span class="itemdesc">2 × 2 · Cost: 40 Build Energy · 4 Gears make 1 Assembly Gear</span></span><span class="locked">40 ENERGY</span></button>
+          <div class="notice good">Connect multiple Gear Factory orange outputs to the same Gear Storage input. Incoming resource lines are combined. Gear Storage sends its full selected output only when it has enough Gears.</div>
+        </div>
+        <div id="logisticsItems" hidden>
+          <div class="sectionlabel">RESOURCE LOGISTICS</div>
+          <button class="builditem" data-tool="deliveryDrone"><span class="itemicon">✧</span><span><span class="itemname">Delivery Drone</span><span class="itemdesc">2 × 2 · Cost: 50 Build Energy · Sells Assembly Gears for Advanced Points</span></span><span class="locked">50 ENERGY</span></button>
+          <button class="builditem" data-tool="resourceWire"><span class="itemicon">⇢</span><span><span class="itemname">Resource Conveyor</span><span class="itemdesc">Connect Gear, Assembly Gear, Circuit, or Alloy ports</span></span><span class="locked">LINK</span></button>
+          <div class="notice">Delivery Drones sell each Assembly Gear for 10 Advanced Points. Multiple matching sources can feed one input.</div>
+        </div>
+        <div id="advancedItems" hidden>
+          <div class="sectionlabel">ADVANCED INDUSTRY · COSTS ADVANCED POINTS</div>
+          <button class="builditem" data-tool="circuitFactory"><span class="itemicon">⌘</span><span><span class="itemname">Circuit Factory</span><span class="itemdesc">2 × 2 · 20 AP · Uses 3 E/s + 2 Gears · Makes 1 Circuit/s</span></span><span class="locked">20 AP</span></button>
+          <button class="builditem" data-tool="alloyFoundry"><span class="itemicon">⬡</span><span><span class="itemname">Alloy Foundry</span><span class="itemdesc">2 × 2 · 35 AP · Uses 5 E/s + 1 Assembly Gear · Makes 1 Alloy Plate/s</span></span><span class="locked">35 AP</span></button>
+          <button class="builditem" data-tool="megaBattery"><span class="itemicon">▤+</span><span><span class="itemname">Mega Battery Bank</span><span class="itemdesc">3 × 3 · 65 AP · Stores 10,000 energy · Input / output ports</span></span><span class="locked">65 AP</span></button>
+          <div class="notice good">Advanced buildings are purchased with Advanced Points (AP). Circuit Factories consume 2 Gears to make 1 Circuit; Alloy Foundries consume 1 Assembly Gear to make 1 Alloy Plate. Their products are stored in the factory output buffers for future buildings. The Mega Battery Bank stores 10,000 energy.</div>
+        </div>
+      </div>
+    </aside>
+    <div class="legend"><span><i></i> POWER CORE</span><span>ϟ GENERATOR</span><span>▤ BATTERY BANK</span><span>CYAN = POWER</span><span>GOLD = GEARS</span><span>PURPLE = ASSEMBLY</span><span>CYAN = CIRCUITS</span><span>PALE GOLD = ALLOY</span></div>
+    <div class="coord" id="coord">GRID: X 000 · Y 000 &nbsp;|&nbsp; ZOOM: 100%</div>
+  </main>
+  <footer class="bottombar"><span>PROJECT CORE · ADVANCED INDUSTRY 0.10 · 200 × 200 GRID</span><span>BUILD: CLICK · PAN: DRAG WHEN NO TOOL · E: BATTERY / GEAR OUTPUT · DELETE: REMOVE</span><span id="footerStatus">POWER CORE: 5.0 ENERGY / SEC</span></footer>
+</div>
+<script>
+(()=>{
+  'use strict';
+  const canvas=document.getElementById('world');
+  const ctx=canvas.getContext('2d',{alpha:true});
+  const workspace=document.getElementById('workspace');
+  const coord=document.getElementById('coord');
+  const toastEl=document.getElementById('toast');
+  const CELL=42,GRID=200,HALF=GRID/2,CORE_ID='core',EPS=1e-8;
+  const BUILD_COST={generator:15,battery:10,gearFactory:25,gearStorage:20,assemblyFactory:40,deliveryDrone:50};
+  const AP_COST={circuitFactory:20,alloyFoundry:35,megaBattery:65};
+  const POWER_NEED={gearFactory:2,circuitFactory:3,alloyFoundry:5};
+  const META={
+    generator:{name:'Power Generator',label:'GENERATOR ×2',cost:15,w:2,h:2},
+    battery:{name:'Battery Bank',label:'BATTERY BANK',cost:10,w:2,h:2},
+    megaBattery:{name:'Mega Battery Bank',label:'MEGA BATTERY',apCost:65,w:3,h:3},
+    gearFactory:{name:'Gear Factory',label:'GEAR FACTORY',cost:25,w:2,h:2},
+    gearStorage:{name:'Gear Storage',label:'GEAR STORAGE',cost:20,w:2,h:2},
+    assemblyFactory:{name:'Assembly Gear Factory',label:'ASSEMBLY FACTORY',cost:40,w:2,h:2},
+    deliveryDrone:{name:'Delivery Drone',label:'DELIVERY DRONE',cost:50,w:2,h:2},
+    circuitFactory:{name:'Circuit Factory',label:'CIRCUIT FACTORY',apCost:20,w:2,h:2},
+    alloyFoundry:{name:'Alloy Foundry',label:'ALLOY FOUNDRY',apCost:35,w:2,h:2}
+  };
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const state={
+    x:0,y:0,zoom:.92,drag:false,lastX:0,lastY:0,dpr:1,w:0,h:0,panels:true,
+    tool:null,wireSource:null,resourceWireSource:null,hover:null,mouse:{x:0,y:0},
+    buildings:[],connections:[],resourceConnections:[],nextId:1,category:'power',
+    lastTick:performance.now(),powerAccumulator:0,toastTimer:null,modalBatteryId:null,modalGearId:null,
+    advancedPoints:0,
+    flow:{rates:{},inputRates:{},edgeRates:{},activeGenerators:new Set(),activeGearFactories:new Set(),underpoweredGearFactories:new Set(),connected:new Set(),bankRates:{},bankOutputRates:{},bankDraws:{},totalRate:0,totalOutputRate:0},
+    resourceFlow:{edgeRates:{},gearInputs:{},assemblyInputs:{},sourceDraws:{},totalGearRate:0,totalAssemblyRate:0}
+  };
+  const core={id:CORE_ID,type:'core',name:'Power Core',x:0,y:0,w:3,h:3,capacity:10,stored:10};
+  const allBuildings=()=>[core,...state.buildings];
+  const byType=t=>state.buildings.filter(b=>b.type===t);
+  const isBatteryType=b=>!!b&&(b.type==='battery'||b.type==='megaBattery');
+  const allBatteryBanks=()=>state.buildings.filter(isBatteryType);
+  function toast(message,kind='info'){
+    toastEl.textContent=message;
+    toastEl.style.borderColor=kind==='error'?'rgba(255,119,119,.55)':kind==='good'?'rgba(101,237,194,.45)':'rgba(76,225,230,.36)';
+    toastEl.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3000);
+  }
+  function resize(){
+    const r=workspace.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,1.7);
+    canvas.width=Math.max(1,Math.floor(r.width*state.dpr));canvas.height=Math.max(1,Math.floor(r.height*state.dpr));
+    canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(state.dpr,0,0,state.dpr,0,0);draw();
+  }
+  function worldToScreen(x,y){return{x:state.w/2+(x-state.x)*CELL*state.zoom,y:state.h/2+(y-state.y)*CELL*state.zoom};}
+  function screenToWorld(x,y){return{x:(x-state.w/2)/(CELL*state.zoom)+state.x,y:(y-state.h/2)/(CELL*state.zoom)+state.y};}
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+  function buildingRect(b){return{left:b.x-b.w/2,right:b.x+b.w/2,top:b.y-b.h/2,bottom:b.y+b.h/2};}
+  function overlaps(a,b){const A=buildingRect(a),B=buildingRect(b);return A.left<B.right-.001&&A.right>B.left+.001&&A.top<B.bottom-.001&&A.bottom>B.top+.001;}
+  function inWorld(b){const r=buildingRect(b);return r.left>=-HALF&&r.right<=HALF&&r.top>=-HALF&&r.bottom<=HALF;}
+  function canPlace(type,x,y){
+    const meta=META[type];if(!meta)return{ok:false,reason:'That building type is not available.'};
+    const candidate={type,x,y,w:meta.w,h:meta.h};
+    if(!inWorld(candidate))return{ok:false,reason:`That building would cross the edge of the ${GRID} × ${GRID} construction grid.`};
+    for(const b of allBuildings())if(overlaps(candidate,b))return{ok:false,reason:`That spot is occupied by ${b.name||'another building'}.`};
+    return{ok:true,building:candidate};
+  }
+  function buildEnergyTotals(){
+    const banks=allBatteryBanks();
+    const bankStored=banks.reduce((sum,b)=>sum+Math.max(0,b.stored||0),0);
+    const bankCapacity=banks.reduce((sum,b)=>sum+(b.capacity||1000),0);
+    return{available:Math.max(0,core.stored)+bankStored,capacity:core.capacity+bankCapacity,bankStored,bankCapacity};
+  }
+  function spendBuildEnergy(cost){
+    let remaining=Math.max(0,cost);
+    const corePart=Math.min(core.stored,remaining);core.stored-=corePart;remaining-=corePart;
+    for(const b of state.buildings){if(remaining<=EPS)break;if(!isBatteryType(b))continue;const take=Math.min(b.stored,remaining);b.stored-=take;remaining-=take;}
+    return remaining<=1e-6;
+  }
+  function returnStoredEnergy(amount,excludedId=null){
+    let remaining=Math.max(0,amount);
+    for(const b of state.buildings){if(b.id===excludedId||!isBatteryType(b)||remaining<=EPS)continue;const room=Math.max(0,b.capacity-b.stored);const put=Math.min(room,remaining);b.stored+=put;remaining-=put;}
+    const coreRoom=Math.max(0,core.capacity-core.stored),toCore=Math.min(coreRoom,remaining);core.stored+=toCore;remaining-=toCore;
+    return remaining;
+  }
+  function returnStoredGoods(type,amount,excludedId=null){
+    let remaining=Math.max(0,amount);
+    const targets=state.buildings.filter(b=>b.id!==excludedId&&(type==='gear'?b.type==='gearStorage':(b.type==='assemblyFactory'||b.type==='deliveryDrone')));
+    for(const b of targets){if(remaining<=EPS)break;const field=type==='gear'?'stored':(b.type==='deliveryDrone'?'assemblyBuffer':'assemblyStored'),cap=type==='gear'?b.capacity:(b.type==='deliveryDrone'?1000:b.assemblyCapacity);const room=Math.max(0,cap-(b[field]||0));const moved=Math.min(room,remaining);b[field]=(b[field]||0)+moved;remaining-=moved;}
+    return remaining;
+  }
+  function makeBuilding(type,id,x,y){
+    const meta=META[type];
+    const base={id,type,name:meta.name,x,y,w:meta.w,h:meta.h,cost:meta.cost};
+    if(type==='battery')Object.assign(base,{capacity:1000,stored:0,outputRate:1});
+    if(type==='megaBattery')Object.assign(base,{capacity:10000,stored:0,outputRate:1});
+    if(type==='gearFactory')Object.assign(base,{powerNeed:2,gearBuffer:0,totalGears:0});
+    if(type==='gearStorage')Object.assign(base,{capacity:1000,stored:0,outputRate:4});
+    if(type==='assemblyFactory')Object.assign(base,{gearBuffer:0,assemblyStored:0,assemblyCapacity:1000,totalAssembled:0});
+    if(type==='deliveryDrone')Object.assign(base,{assemblyBuffer:0,totalSold:0});
+    if(type==='circuitFactory')Object.assign(base,{powerNeed:3,gearBuffer:0,circuitStored:0,circuitCapacity:1000,totalCircuits:0});
+    if(type==='alloyFoundry')Object.assign(base,{powerNeed:5,assemblyBuffer:0,alloyStored:0,alloyCapacity:1000,totalAlloys:0});
+    return base;
+  }
+  function addBuilding(type,x,y){
+    const check=canPlace(type,x,y);if(!check.ok){toast(check.reason,'error');return false;}
+    const cost=BUILD_COST[type]??0,apCost=AP_COST[type]??0,available=buildEnergyTotals().available;
+    if(available+EPS<cost){toast(`Not enough Build Energy. ${META[type].name} costs ${cost}; you have ${available.toFixed(1)}.`,'error');return false;}
+    if(state.advancedPoints+EPS<apCost){toast(`Not enough Advanced Points. ${META[type].name} costs ${apCost} AP; you have ${state.advancedPoints.toFixed(1)}.`,'error');return false;}
+    if(cost>0&&!spendBuildEnergy(cost)){toast('Could not complete the energy payment. Nothing was placed.','error');return false;}
+    if(apCost>0)state.advancedPoints-=apCost;
+    const id='b'+state.nextId++;
+    const b=makeBuilding(type,id,x,y);state.buildings.push(b);calculateFlow();updateUI();draw();toast(apCost?`${b.name} placed for ${apCost} Advanced Points.`:`${b.name} placed for ${cost} Build Energy.`,'good');return true;
+  }
+  function getBuilding(id){return id===CORE_ID?core:state.buildings.find(b=>b.id===id);}
+  function inputPort(b){if(b.type==='core')return null;const p=worldToScreen(b.x-b.w/2,b.y);return{x:p.x,y:p.y};}
+  function outputPort(b){const p=worldToScreen(b.x+b.w/2,b.y);return{x:p.x,y:p.y};}
+  function resourceInputPort(b){const p=worldToScreen(b.x-b.w/2,b.y);return{x:p.x,y:p.y};}
+  function resourceOutputPort(b){const p=worldToScreen(b.x+b.w/2,b.y);return{x:p.x,y:p.y};}
+  function buildingAt(point){
+    if(!point)return null;
+    for(let i=state.buildings.length-1;i>=0;i--){const b=state.buildings[i],r=buildingRect(b);if(point.x>=r.left&&point.x<=r.right&&point.y>=r.top&&point.y<=r.bottom)return b;}
+    const r=buildingRect(core);return point.x>=r.left&&point.x<=r.right&&point.y>=r.top&&point.y<=r.bottom?core:null;
+  }
+  function removeBuilding(id){
+    const b=getBuilding(id);if(!b||b.type==='core'){toast('The Power Core cannot be removed.','error');return false;}
+    let lost=[];
+    if(isBatteryType(b)&&b.stored>0){const overflow=returnStoredEnergy(b.stored,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} energy`);b.stored=0;}
+    if(b.type==='gearStorage'&&b.stored>0){const overflow=returnStoredGoods('gear',b.stored,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} gears`);b.stored=0;}
+    if(b.type==='gearFactory'&&b.gearBuffer>0){const overflow=returnStoredGoods('gear',b.gearBuffer,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} gears`);b.gearBuffer=0;}
+    if(b.type==='assemblyFactory'){
+      const gearOverflow=returnStoredGoods('gear',b.gearBuffer,b.id);if(gearOverflow>EPS)lost.push(`${gearOverflow.toFixed(1)} gears`);
+      const assemblyOverflow=returnStoredGoods('assembly',b.assemblyStored,b.id);if(assemblyOverflow>EPS)lost.push(`${assemblyOverflow.toFixed(1)} assembly gears`);
+      b.gearBuffer=0;b.assemblyStored=0;
+    }
+    if(b.type==='deliveryDrone'&&(b.assemblyBuffer||0)>0){const overflow=returnStoredGoods('assembly',b.assemblyBuffer,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} assembly gears`);b.assemblyBuffer=0;}
+    if(b.type==='circuitFactory'){const overflow=returnStoredGoods('gear',b.gearBuffer,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} gears`);if(b.circuitStored>EPS)lost.push(`${Math.floor(b.circuitStored)} circuits`);b.gearBuffer=0;b.circuitStored=0;}
+    if(b.type==='alloyFoundry'){const overflow=returnStoredGoods('assembly',b.assemblyBuffer,b.id);if(overflow>EPS)lost.push(`${overflow.toFixed(1)} assembly gears`);if(b.alloyStored>EPS)lost.push(`${Math.floor(b.alloyStored)} alloy plates`);b.assemblyBuffer=0;b.alloyStored=0;}
+    state.buildings=state.buildings.filter(item=>item.id!==id);
+    state.connections=state.connections.filter(edge=>edge.from!==id&&edge.to!==id);
+    state.resourceConnections=state.resourceConnections.filter(edge=>edge.from!==id&&edge.to!==id);
+    if(state.wireSource===id)state.wireSource=null;if(state.resourceWireSource?.id===id)state.resourceWireSource=null;
+    if(state.modalBatteryId===id)closeBatteryModal();if(state.modalGearId===id)closeGearModal();
+    calculateFlow();updateUI();draw();
+    toast(`${b.name} removed. Connected wires were removed.${lost.length?' Lost overflow: '+lost.join(', ')+'.':''} Build costs are not refunded.`,'good');return true;
+  }
+  function removeLastWire(){
+    if(state.resourceWireSource){state.resourceWireSource=null;toast('Resource wire selection cancelled.');updateUI();draw();return;}
+    if(state.tool==='resourceWire'&&state.resourceConnections.length){state.resourceConnections.pop();calculateResourceFlow();updateUI();draw();toast('Last resource link removed.');return;}
+    if(state.connections.length){state.connections.pop();calculateFlow();updateUI();draw();toast('Last power wire removed.');return;}
+    if(state.resourceConnections.length){state.resourceConnections.pop();calculateResourceFlow();updateUI();draw();toast('Last resource link removed.');return;}
+    toast('There are no wires to remove.');
+  }
+  function allPowerPorts(){
+    const result=[];
+    for(const b of allBuildings()){
+      if(b.type==='core')result.push({building:b,kind:'output',...outputPort(b)});
+      else if(b.type==='generator'||isBatteryType(b))result.push({building:b,kind:'input',...inputPort(b)},{building:b,kind:'output',...outputPort(b)});
+      else if(POWER_NEED[b.type])result.push({building:b,kind:'input',...inputPort(b)});
+    }
+    return result;
+  }
+  function allResourcePorts(){
+    const result=[];
+    for(const b of state.buildings){
+      if(b.type==='gearFactory')result.push({building:b,kind:'output',resource:'gear',...resourceOutputPort(b)});
+      else if(b.type==='gearStorage')result.push({building:b,kind:'input',resource:'gear',...resourceInputPort(b)},{building:b,kind:'output',resource:'gear',...resourceOutputPort(b)});
+      else if(b.type==='assemblyFactory')result.push({building:b,kind:'input',resource:'gear',...resourceInputPort(b)},{building:b,kind:'output',resource:'assembly',...resourceOutputPort(b)});
+      else if(b.type==='deliveryDrone')result.push({building:b,kind:'input',resource:'assembly',...resourceInputPort(b)});
+      else if(b.type==='circuitFactory')result.push({building:b,kind:'input',resource:'gear',...resourceInputPort(b)},{building:b,kind:'output',resource:'circuit',...resourceOutputPort(b)});
+      else if(b.type==='alloyFoundry')result.push({building:b,kind:'input',resource:'assembly',...resourceInputPort(b)},{building:b,kind:'output',resource:'alloy',...resourceOutputPort(b)});
+    }
+    return result;
+  }
+  function nearestPort(list,sx,sy){let best=null,bestD=Infinity;for(const p of list){const d=Math.hypot(p.x-sx,p.y-sy);if(d<Math.max(13,10*state.zoom)&&d<bestD){best=p;bestD=d;}}return best;}
+  function powerPortAt(sx,sy){return nearestPort(allPowerPorts(),sx,sy);}
+  function resourcePortAt(sx,sy){return nearestPort(allResourcePorts(),sx,sy);}
+  function hasIncomingPower(id){return state.connections.some(e=>e.to===id);}
+  function outgoingPower(id){return state.connections.filter(e=>e.from===id);}
+  function incomingResourceEdges(id,resource){return state.resourceConnections.filter(e=>e.to===id&&(!resource||e.resource===resource));}
+  function hasIncomingResource(id,resource){return incomingResourceEdges(id,resource).length>0;}
+  function outgoingResource(id,resource){return state.resourceConnections.filter(e=>e.from===id&&(!resource||e.resource===resource));}
+  function wouldCycle(from,to,edges){const stack=[to],seen=new Set();while(stack.length){const id=stack.pop();if(id===from)return true;if(seen.has(id))continue;seen.add(id);for(const e of edges.filter(x=>x.from===id))stack.push(e.to);}return false;}
+  function branchHasUnderpoweredFactory(nodeId,incomingRate,visited){
+    if(incomingRate<=EPS||visited.has(nodeId))return false;
+    const node=getBuilding(nodeId);if(!node)return false;
+    if(isBatteryType(node))return false;
+    const need=POWER_NEED[node.type]||0;
+    if(need>0)return incomingRate+EPS<need;
+    const path=new Set(visited);path.add(nodeId);
+    const outRate=node.type==='generator'?incomingRate*2:node.type==='core'?5:incomingRate;
+    const children=outgoingPower(nodeId);if(!children.length)return false;
+    const each=outRate/children.length;
+    return children.some(edge=>branchHasUnderpoweredFactory(edge.to,each,path));
+  }
+  function calculateFlow(){
+    const rates={},inputRates={},edgeRates={},activeGenerators=new Set(),activeGearFactories=new Set(),activeCircuitFactories=new Set(),activeAlloyFoundries=new Set(),underpoweredFactories=new Set(),connected=new Set(),bankRates={},bankOutputRates={},bankDraws={},consumedRates={};
+    function propagate(nodeId,incomingRate,visited){
+      if(incomingRate<=EPS||visited.has(nodeId))return;
+      const node=getBuilding(nodeId);if(!node)return;
+      const path=new Set(visited);path.add(nodeId);connected.add(nodeId);inputRates[nodeId]=incomingRate;
+      if(isBatteryType(node)){bankRates[nodeId]=(bankRates[nodeId]||0)+incomingRate;rates[nodeId]=0;return;}
+      const need=POWER_NEED[node.type]||0;
+      if(need>0){
+        if(incomingRate+EPS>=need){
+          if(node.type==='gearFactory')activeGearFactories.add(nodeId);
+          else if(node.type==='circuitFactory')activeCircuitFactories.add(nodeId);
+          else if(node.type==='alloyFoundry')activeAlloyFoundries.add(nodeId);
+          consumedRates[nodeId]=need;
+        }else underpoweredFactories.add(nodeId);
+        rates[nodeId]=0;return;
+      }
+      let outputRate=incomingRate;
+      if(node.type==='core')outputRate=5;
+      else if(node.type==='generator'){activeGenerators.add(nodeId);outputRate=incomingRate*2;}
+      rates[nodeId]=outputRate;
+      const children=outgoingPower(nodeId);if(!children.length)return;
+      const each=outputRate/children.length;
+      for(const edge of children){const key=`${edge.from}->${edge.to}`;edgeRates[key]=each;propagate(edge.to,each,path);}
+    }
+    propagate(CORE_ID,5,new Set());
+    for(const bank of allBatteryBanks()){
+      const children=outgoingPower(bank.id);bankOutputRates[bank.id]=0;bankDraws[bank.id]=0;if(!children.length)continue;
+      const requested=clamp(Math.round(Number(bank.outputRate)||1),1,100),stored=Math.max(0,Number(bank.stored)||0);
+      if(stored+EPS<requested){for(const edge of children)edgeRates[`${edge.from}->${edge.to}`]=0;continue;}
+      const each=requested/children.length;
+      const insufficient=children.some(edge=>branchHasUnderpoweredFactory(edge.to,each,new Set([bank.id])));
+      if(insufficient){for(const edge of children)edgeRates[`${edge.from}->${edge.to}`]=0;continue;}
+      bankOutputRates[bank.id]=requested;bankDraws[bank.id]=requested;rates[bank.id]=requested;connected.add(bank.id);
+      for(const edge of children){const key=`${edge.from}->${edge.to}`;edgeRates[key]=each;propagate(edge.to,each,new Set([bank.id]));}
+    }
+    const totalRate=Object.values(bankRates).reduce((s,v)=>s+v,0),totalOutputRate=Object.values(bankOutputRates).reduce((s,v)=>s+v,0);
+    state.flow={rates,inputRates,edgeRates,activeGenerators,activeGearFactories,activeCircuitFactories,activeAlloyFoundries,underpoweredFactories,underpoweredGearFactories:underpoweredFactories,connected,bankRates,bankOutputRates,bankDraws,consumedRates,totalRate,totalOutputRate};
+    return state.flow;
+  }
+  function applyPowerSecond(flow){
+    for(const b of allBatteryBanks())b.stored=clamp((Number(b.stored)||0)-(flow.bankDraws[b.id]||0),0,b.capacity);
+    for(const b of allBatteryBanks())b.stored=clamp(b.stored+(flow.bankRates[b.id]||0),0,b.capacity);
+  }
+  function calculateResourceFlow(){
+    const edgeRates={},gearInputs={},assemblyInputs={},circuitInputs={},alloyInputs={},sourceDraws={},outMap=new Map();
+    for(const edge of state.resourceConnections){if(!outMap.has(edge.from))outMap.set(edge.from,[]);outMap.get(edge.from).push(edge);}
+    let totalGearRate=0,totalAssemblyRate=0,totalCircuitRate=0,totalAlloyRate=0;
+    for(const [sourceId,edges] of outMap){
+      const source=getBuilding(sourceId);if(!source)continue;
+      let resource='',amount=0;
+      if(source.type==='gearFactory'){resource='gear';amount=Math.min(1,Math.max(0,source.gearBuffer||0));}
+      else if(source.type==='gearStorage'){resource='gear';const request=clamp(Math.round(Number(source.outputRate)||4),1,100);if((source.stored||0)+EPS>=request)amount=request;}
+      else if(source.type==='assemblyFactory'){resource='assembly';amount=Math.min(100,Math.max(0,source.assemblyStored||0));}
+      else if(source.type==='circuitFactory'){resource='circuit';amount=Math.min(100,Math.max(0,source.circuitStored||0));}
+      else if(source.type==='alloyFoundry'){resource='alloy';amount=Math.min(100,Math.max(0,source.alloyStored||0));}
+      if(!resource||amount<=EPS)continue;
+      const each=amount/edges.length;sourceDraws[sourceId]=amount;
+      for(const edge of edges){const rate=each;edgeRates[`${edge.from}->${edge.to}:${resource}`]=rate;
+        if(resource==='gear'){gearInputs[edge.to]=(gearInputs[edge.to]||0)+rate;totalGearRate+=rate;}
+        else if(resource==='assembly'){assemblyInputs[edge.to]=(assemblyInputs[edge.to]||0)+rate;totalAssemblyRate+=rate;}
+        else if(resource==='circuit'){circuitInputs[edge.to]=(circuitInputs[edge.to]||0)+rate;totalCircuitRate+=rate;}
+        else{alloyInputs[edge.to]=(alloyInputs[edge.to]||0)+rate;totalAlloyRate+=rate;}
+      }
+    }
+    state.resourceFlow={edgeRates,gearInputs,assemblyInputs,circuitInputs,alloyInputs,sourceDraws,totalGearRate,totalAssemblyRate,totalCircuitRate,totalAlloyRate};return state.resourceFlow;
+  }
+  function applyResourceSecond(){
+    // Gear Factories make one Gear per second only while fully powered.
+    for(const factory of byType('gearFactory'))if(state.flow.activeGearFactories.has(factory.id))factory.gearBuffer=Math.min(1000,(factory.gearBuffer||0)+1);
+    const rf=calculateResourceFlow();
+    // Deduct goods from their actual source building, never from a shared pool.
+    for(const [id,amount] of Object.entries(rf.sourceDraws)){
+      const b=getBuilding(id);if(!b)continue;
+      if(b.type==='gearFactory')b.gearBuffer=Math.max(0,b.gearBuffer-amount);
+      else if(b.type==='gearStorage')b.stored=Math.max(0,b.stored-amount);
+      else if(b.type==='assemblyFactory')b.assemblyStored=Math.max(0,b.assemblyStored-amount);
+      else if(b.type==='circuitFactory')b.circuitStored=Math.max(0,b.circuitStored-amount);
+      else if(b.type==='alloyFoundry')b.alloyStored=Math.max(0,b.alloyStored-amount);
+    }
+    // Aggregate all incoming lines at their receiving building.
+    for(const storage of byType('gearStorage'))storage.stored=Math.min(storage.capacity,storage.stored+(rf.gearInputs[storage.id]||0));
+    for(const factory of byType('assemblyFactory')){
+      factory.gearBuffer=Math.min(1000,(factory.gearBuffer||0)+(rf.gearInputs[factory.id]||0));
+      while(factory.gearBuffer+EPS>=4&&factory.assemblyStored<factory.assemblyCapacity){factory.gearBuffer-=4;factory.assemblyStored++;factory.totalAssembled=(factory.totalAssembled||0)+1;}
+    }
+    for(const factory of byType('circuitFactory')){
+      factory.gearBuffer=Math.min(1000,(factory.gearBuffer||0)+(rf.gearInputs[factory.id]||0));
+      if(state.flow.activeCircuitFactories.has(factory.id)&&factory.gearBuffer+EPS>=2&&factory.circuitStored<factory.circuitCapacity){factory.gearBuffer-=2;factory.circuitStored++;factory.totalCircuits=(factory.totalCircuits||0)+1;}
+    }
+    for(const foundry of byType('alloyFoundry')){
+      foundry.assemblyBuffer=Math.min(1000,(foundry.assemblyBuffer||0)+(rf.assemblyInputs[foundry.id]||0));
+      if(state.flow.activeAlloyFoundries.has(foundry.id)&&foundry.assemblyBuffer+EPS>=1&&foundry.alloyStored<foundry.alloyCapacity){foundry.assemblyBuffer-=1;foundry.alloyStored++;foundry.totalAlloys=(foundry.totalAlloys||0)+1;}
+    }
+    // Delivery Drones buffer fractional deliveries, then sell whole Assembly Gears.
+    for(const drone of byType('deliveryDrone')){
+      drone.assemblyBuffer=Math.min(1000,(drone.assemblyBuffer||0)+(rf.assemblyInputs[drone.id]||0));
+      const sold=Math.floor((drone.assemblyBuffer||0)+EPS);
+      if(sold>0){drone.assemblyBuffer-=sold;state.advancedPoints+=sold*10;drone.totalSold=(drone.totalSold||0)+sold;}
+    }
+    state.resourceFlow=rf;
+  }
+  function tickPower(now){
+    const dt=Math.min(.5,Math.max(0,(now-state.lastTick)/1000));state.lastTick=now;state.powerAccumulator+=dt;
+    let stepped=false;
+    while(state.powerAccumulator>=1){const flow=calculateFlow();applyPowerSecond(flow);applyResourceSecond();state.powerAccumulator-=1;stepped=true;}
+    // The world is static between simulation seconds; avoid repainting the full grid 10 times per second.
+    if(stepped){updateUI();draw();}
+  }
+  function totalStorage(){let stored=0,capacity=0;for(const b of allBatteryBanks()){stored+=b.stored;capacity+=b.capacity;}return{stored,capacity};}
+  function drawGrid(){
+    const topLeft=screenToWorld(0,0),bottomRight=screenToWorld(state.w,state.h);
+    const minX=Math.max(-HALF,Math.floor(topLeft.x)-1),maxX=Math.min(HALF,Math.ceil(bottomRight.x)+1),minY=Math.max(-HALF,Math.floor(topLeft.y)-1),maxY=Math.min(HALF,Math.ceil(bottomRight.y)+1);
+    ctx.lineWidth=1;
+    for(let x=minX;x<=maxX;x++){const sx=worldToScreen(x,0).x;ctx.strokeStyle=x%5===0?'rgba(102,169,194,.20)':'rgba(102,169,194,.075)';ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,state.h);ctx.stroke();}
+    for(let y=minY;y<=maxY;y++){const sy=worldToScreen(0,y).y;ctx.strokeStyle=y%5===0?'rgba(102,169,194,.20)':'rgba(102,169,194,.075)';ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(state.w,sy);ctx.stroke();}
+    const a=worldToScreen(-HALF,-HALF),b=worldToScreen(HALF,HALF);ctx.strokeStyle='rgba(76,225,230,.32)';ctx.lineWidth=2;ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+    if(state.zoom>.55){ctx.fillStyle='rgba(130,174,194,.35)';ctx.font='8px system-ui';ctx.textAlign='center';for(let x=Math.ceil(minX/10)*10;x<=maxX;x+=10){const p=worldToScreen(x,0);ctx.fillText(String(x),p.x,12);}for(let y=Math.ceil(minY/10)*10;y<=maxY;y+=10){const p=worldToScreen(0,y);ctx.textAlign='left';ctx.fillText(String(y),5,p.y-3);}}
+  }
+  function drawBackground(){
+    const g=ctx.createLinearGradient(0,0,state.w,state.h);g.addColorStop(0,'#0a1b2a');g.addColorStop(.5,'#0b2030');g.addColorStop(1,'#081522');ctx.fillStyle=g;ctx.fillRect(0,0,state.w,state.h);
+    for(let i=0;i<30;i++){const x=(i*173+41)%Math.max(1,state.w),y=(i*97+23)%Math.max(1,state.h);ctx.fillStyle='rgba(106,174,195,.09)';ctx.fillRect(x,y,2,2);}
+  }
+  function drawCore(){
+    const p=worldToScreen(0,0),s=CELL*state.zoom,base=3*s;ctx.save();ctx.translate(p.x,p.y);
+    const glow=ctx.createRadialGradient(0,0,base*.2,0,0,base*1.9);glow.addColorStop(0,'rgba(63,225,225,.16)');glow.addColorStop(1,'rgba(63,225,225,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,base*1.9,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(76,225,230,.18)';ctx.lineWidth=1.5;ctx.setLineDash([5,8]);ctx.beginPath();ctx.arc(0,0,base*1.35,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    const grd=ctx.createLinearGradient(-base/2,-base/2,base/2,base/2);grd.addColorStop(0,'#31586b');grd.addColorStop(.48,'#17364a');grd.addColorStop(1,'#0d2233');roundRect(ctx,-base/2,-base/2,base,base,Math.max(5,s*.12));ctx.fillStyle=grd;ctx.fill();ctx.strokeStyle='#5bd8dc';ctx.lineWidth=2;ctx.stroke();
+    const edge=base*.37;for(const xx of [-edge,edge])for(const yy of [-edge,edge]){ctx.fillStyle='#9bbac2';ctx.beginPath();ctx.arc(xx,yy,Math.max(2,s*.045),0,Math.PI*2);ctx.fill();ctx.fillStyle='#163342';ctx.fillRect(xx-2,yy-.6,4,1.2);}
+    ctx.strokeStyle='rgba(113,190,203,.32)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-base*.48,0);ctx.lineTo(base*.48,0);ctx.moveTo(0,-base*.48);ctx.lineTo(0,base*.48);ctx.stroke();
+    ctx.shadowColor='rgba(74,232,232,.55)';ctx.shadowBlur=22*state.zoom;ctx.fillStyle='#102b3d';ctx.strokeStyle='#62e9e3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,base*.34,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(104,245,218,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,base*.26,0,Math.PI*2);ctx.stroke();
+    const coreGrad=ctx.createRadialGradient(-base*.06,-base*.07,2,0,0,base*.23);coreGrad.addColorStop(0,'#d4fff0');coreGrad.addColorStop(.25,'#65f2da');coreGrad.addColorStop(.7,'#16aebc');coreGrad.addColorStop(1,'#15536d');ctx.fillStyle=coreGrad;ctx.beginPath();ctx.arc(0,0,base*.19,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(216,255,249,.8)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,base*.11,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e1fff6';ctx.beginPath();ctx.arc(0,0,Math.max(2,base*.035),0,Math.PI*2);ctx.fill();
+    ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=7;ctx.font=`800 ${Math.max(10,12*state.zoom)}px system-ui`;ctx.fillStyle='#a8fff0';ctx.fillText('POWER CORE',0,-base*.68-14);ctx.font=`700 ${Math.max(8,9*state.zoom)}px system-ui`;ctx.fillStyle='#8baebe';ctx.fillText('5 ENERGY / SEC · 10 BUILD ENERGY',0,base*.69+14);ctx.restore();
+  }
+  function cable(a,b,color,active,label){
+    const mx=(a.x+b.x)/2;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(8,35,49,.95)';ctx.lineWidth=Math.max(7,9*state.zoom);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mx,a.y);ctx.lineTo(mx,b.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle=active?color:'#527184';ctx.shadowColor=active?color:'transparent';ctx.shadowBlur=active?10:0;ctx.lineWidth=Math.max(2.2,3*state.zoom);ctx.setLineDash(active?[8,6]:[4,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mx,a.y);ctx.lineTo(mx,b.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;
+    const ang=b.x>=mx?0:Math.PI,ax=b.x-9*Math.cos(ang),ay=b.y-9*Math.sin(ang);ctx.translate(ax,ay);ctx.rotate(ang);ctx.fillStyle=active?'#e6fff9':'#7895a8';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,-4);ctx.lineTo(-8,4);ctx.closePath();ctx.fill();ctx.restore();
+    if(label&&state.zoom>.42){const lx=mx,ly=(a.y+b.y)/2-10;ctx.save();ctx.font='800 9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(label).width+10;ctx.fillStyle='rgba(5,16,25,.92)';roundRect(ctx,lx-tw/2,ly-7,tw,14,5);ctx.fill();ctx.strokeStyle=color+'66';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#e9fff9';ctx.fillText(label,lx,ly);ctx.restore();}
+  }
+  function drawWires(){
+    for(const edge of state.connections){const from=getBuilding(edge.from),to=getBuilding(edge.to);if(!from||!to)continue;const a=outputPort(from),b=inputPort(to);if(!a||!b)continue;const rate=state.flow.edgeRates[`${edge.from}->${edge.to}`]||0;cable(a,b,'#49dce0',rate>EPS,rate>EPS?`${rate.toFixed(1)} E/s`:'POWER');}
+    for(const edge of state.resourceConnections){const from=getBuilding(edge.from),to=getBuilding(edge.to);if(!from||!to)continue;const a=resourceOutputPort(from),b=resourceInputPort(to);const rate=state.resourceFlow.edgeRates[`${edge.from}->${edge.to}:${edge.resource}`]||0;const color=({gear:'#f0b65d',assembly:'#b58bff',circuit:'#55e4ea',alloy:'#f4d18a'})[edge.resource]||'#b58bff';const label=rate>EPS?`${rate.toFixed(1)} ${edge.resource.toUpperCase()}/s`:edge.resource.toUpperCase();cable(a,b,color,rate>EPS,label);}
+    if(state.tool==='wire'&&state.wireSource){const src=getBuilding(state.wireSource),a=src?outputPort(src):null;if(a&&state.hover){ctx.save();ctx.strokeStyle='rgba(105,237,194,.75)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(state.mouse.x,state.mouse.y);ctx.stroke();ctx.restore();}}
+    if(state.tool==='resourceWire'&&state.resourceWireSource){const src=getBuilding(state.resourceWireSource.id),a=src?resourceOutputPort(src):null;if(a&&state.hover){ctx.save();ctx.strokeStyle=({gear:'rgba(240,182,93,.8)',assembly:'rgba(181,139,255,.85)',circuit:'rgba(85,228,234,.85)',alloy:'rgba(244,209,138,.85)'})[state.resourceWireSource.resource]||'rgba(181,139,255,.85)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(state.mouse.x,state.mouse.y);ctx.stroke();ctx.restore();}}
+  }
+  function drawSymbol(b,w,h){
+    const s=state.zoom;
+    if(b.type==='generator'){
+      ctx.strokeStyle='#b8e5c2';ctx.lineWidth=Math.max(2,3*s);ctx.beginPath();ctx.arc(0,0,Math.min(w,h)*.24,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#e1c879';ctx.lineWidth=Math.max(2,3*s);ctx.beginPath();ctx.moveTo(-w*.23,0);ctx.lineTo(w*.23,0);ctx.moveTo(0,-h*.23);ctx.lineTo(0,h*.23);ctx.stroke();ctx.fillStyle='#f0d98c';ctx.beginPath();ctx.arc(0,0,Math.max(3,4*s),0,Math.PI*2);ctx.fill();
+    }else if(isBatteryType(b)){
+      ctx.fillStyle='#102b41';roundRect(ctx,-w*.29,-h*.28,w*.58,h*.56,5);ctx.fill();ctx.strokeStyle='#75c7e8';ctx.lineWidth=1.5;ctx.stroke();for(let i=0;i<3;i++){const xx=-w*.18+i*w*.18;ctx.fillStyle='#60dce7';roundRect(ctx,xx-w*.045,-h*.18,w*.09,h*.36,3);ctx.fill();ctx.fillStyle='rgba(218,255,255,.6)';ctx.fillRect(xx-w*.018,-h*.13,w*.036,h*.05);}
+    }else if(b.type==='gearFactory'){
+      ctx.strokeStyle='#ffc878';ctx.lineWidth=Math.max(3,5*s);ctx.beginPath();ctx.arc(0,0,Math.min(w,h)*.24,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffcf78';ctx.beginPath();ctx.arc(0,0,Math.max(4,7*s),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe4b5';ctx.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*w*.24,Math.sin(a)*h*.24);ctx.lineTo(Math.cos(a)*w*.34,Math.sin(a)*h*.34);ctx.stroke();}
+    }else if(b.type==='gearStorage'){
+      ctx.strokeStyle='#efbd68';ctx.lineWidth=2.5;for(let i=0;i<3;i++){roundRect(ctx,-w*.28+i*w*.19,-h*.2,w*.16,h*.4,4);ctx.fillStyle='rgba(241,181,89,.22)';ctx.fill();ctx.stroke();}ctx.fillStyle='#ffe2a1';ctx.font=`800 ${Math.max(11,17*s)}px system-ui`;ctx.textAlign='center';ctx.fillText('G',0,h*.1);
+    }else if(b.type==='assemblyFactory'){
+      ctx.fillStyle='#32264e';roundRect(ctx,-w*.32,-h*.28,w*.64,h*.56,6);ctx.fill();ctx.strokeStyle='#c5a7ff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#b58bff';ctx.beginPath();ctx.moveTo(-w*.28,-h*.28);ctx.lineTo(-w*.16,-h*.43);ctx.lineTo(w*.26,-h*.43);ctx.lineTo(w*.32,-h*.28);ctx.closePath();ctx.fill();ctx.fillStyle='#f2eaff';ctx.font=`800 ${Math.max(10,15*s)}px system-ui`;ctx.textAlign='center';ctx.fillText('4→1',0,h*.13);
+    }else if(b.type==='deliveryDrone'){
+      ctx.strokeStyle='#c7a9ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,Math.min(w,h)*.22,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c7a9ff';ctx.beginPath();ctx.arc(0,0,Math.max(4,6*s),0,Math.PI*2);ctx.fill();for(const [x,y] of [[-w*.27,-h*.27],[w*.27,-h*.27],[-w*.27,h*.27],[w*.27,h*.27]]){ctx.strokeStyle='#9e7ce0';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.arc(x,y,Math.max(3,5*s),0,Math.PI*2);ctx.stroke();}
+    }else if(b.type==='circuitFactory'){
+      ctx.fillStyle='#153a4b';roundRect(ctx,-w*.3,-h*.27,w*.6,h*.54,5);ctx.fill();ctx.strokeStyle='#57dce5';ctx.lineWidth=2;ctx.stroke();
+      for(let i=0;i<4;i++){const xx=-w*.2+i*w*.13;ctx.strokeStyle='#83f3e8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,-h*.18);ctx.lineTo(xx,h*.18);ctx.stroke();}
+      ctx.fillStyle='#b7fff5';ctx.font=`800 ${Math.max(10,14*s)}px system-ui`;ctx.textAlign='center';ctx.fillText('IC',0,h*.06);
+    }else if(b.type==='alloyFoundry'){
+      ctx.fillStyle='#4a3822';roundRect(ctx,-w*.3,-h*.28,w*.6,h*.56,5);ctx.fill();ctx.strokeStyle='#e8ad5b';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#ffcf82';ctx.beginPath();ctx.moveTo(-w*.2,h*.16);ctx.lineTo(-w*.12,-h*.12);ctx.lineTo(0,-h*.28);ctx.lineTo(w*.12,-h*.12);ctx.lineTo(w*.2,h*.16);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#fff0b4';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,Math.min(w,h)*.12,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  function drawBuilding(b){
+    const p=worldToScreen(b.x,b.y),w=b.w*CELL*state.zoom,h=b.h*CELL*state.zoom;ctx.save();ctx.translate(p.x,p.y);
+    const colors={generator:['#536b65','#263f45','#132b38','#9bd6ad'],battery:['#4a6684','#203a56','#102439','#76bce0'],megaBattery:['#305c75','#17384e','#0e2738','#62e6f2'],gearFactory:['#76572b','#49341d','#261b15','#f0b65d'],gearStorage:['#6e512c','#43351f','#211c17','#edbd69'],assemblyFactory:['#5a477c','#342b4d','#201b32','#bf9eff'],deliveryDrone:['#62518b','#393055','#211a35','#c2a5ff'],circuitFactory:['#28566a','#15394d','#0d2638','#68e5e9'],alloyFoundry:['#78603b','#4a3822','#241d16','#f0bd6b']};
+    const c=colors[b.type]||colors.battery;const base=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);base.addColorStop(0,c[0]);base.addColorStop(.45,c[1]);base.addColorStop(1,c[2]);
+    roundRect(ctx,-w/2,-h/2,w,h,Math.max(4,7*state.zoom));ctx.fillStyle=base;ctx.fill();ctx.strokeStyle=c[3];ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='rgba(220,239,247,.22)';ctx.lineWidth=1;roundRect(ctx,-w/2+4,-h/2+4,w-8,h-8,Math.max(3,4*state.zoom));ctx.stroke();
+    const r=Math.max(1.8,2.5*state.zoom);for(const xx of [-w/2+7,w/2-7])for(const yy of [-h/2+7,h/2-7]){ctx.fillStyle='#bbd5d8';ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();}
+    drawSymbol(b,w,h);
+    if(state.zoom>.48){ctx.textAlign='center';ctx.font=`800 ${Math.max(8,10*state.zoom)}px system-ui`;ctx.fillStyle='#f0f8fc';ctx.shadowColor='#06121b';ctx.shadowBlur=5;ctx.fillText(META[b.type].label,0,h/2+13*state.zoom);if(state.zoom>.65){ctx.font=`700 ${Math.max(7,8*state.zoom)}px system-ui`;ctx.fillStyle=c[3];let line='';
+      if(b.type==='generator')line=`${(state.flow.inputRates[b.id]||0).toFixed(1)} → ${(state.flow.rates[b.id]||0).toFixed(1)} E/s`;
+      else if(isBatteryType(b))line=`${Math.floor(b.stored)}/${b.capacity} E · OUT ${state.flow.bankOutputRates[b.id]||0}/s`;
+      else if(b.type==='gearFactory')line=state.flow.activeGearFactories.has(b.id)?`POWERED · +1 GEAR/s`:'NEEDS 2 POWER/s';
+      else if(b.type==='circuitFactory')line=`${Math.floor(b.gearBuffer)} GEAR · ${b.circuitStored}/${b.circuitCapacity} CIRCUITS`;
+      else if(b.type==='alloyFoundry')line=`${Math.floor(b.assemblyBuffer)} ASSEMBLY · ${b.alloyStored}/${b.alloyCapacity} ALLOY`;
+      else if(b.type==='gearStorage')line=`${Math.floor(b.stored)}/${b.capacity} GEARS`;
+      else if(b.type==='assemblyFactory')line=`${Math.floor(b.gearBuffer)} GEAR · ${b.assemblyStored} ASSEMBLY`;
+      else if(b.type==='deliveryDrone')line=`SOLD ${b.totalSold} · +${b.totalSold*10} AP`;
+      ctx.fillText(line,0,h/2+24*state.zoom);
+    }}ctx.restore();
+  }
+  function drawPorts(){
+    for(const port of allPowerPorts()){
+      const pending=state.wireSource===port.building.id&&port.kind==='output';const active=port.kind==='output'?outgoingPower(port.building.id).some(e=>(state.flow.edgeRates[`${e.from}->${e.to}`]||0)>EPS):(state.flow.inputRates[port.building.id]||0)>EPS;
+      const r=state.tool==='wire'?Math.max(6,7*state.zoom):Math.max(3.5,4.5*state.zoom);
+      ctx.save();ctx.shadowColor=port.kind==='output'?'rgba(76,225,230,.75)':'rgba(101,237,194,.7)';ctx.shadowBlur=state.tool==='wire'?12:5;ctx.fillStyle=port.kind==='output'?'#1a6374':'#1b735b';ctx.strokeStyle=port.kind==='output'?'#71f0f0':'#86f3c5';ctx.lineWidth=state.tool==='wire'?2:1.4;ctx.beginPath();ctx.arc(port.x,port.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+      if(state.tool==='wire'){ctx.fillStyle='#f0ffff';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(port.kind==='output'?'O':'I',port.x,port.y+.3);}if(pending){ctx.strokeStyle='#fff0a5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(port.x,port.y,r+5,0,Math.PI*2);ctx.stroke();}ctx.restore();
+    }
+    for(const port of allResourcePorts()){
+      const pending=state.resourceWireSource?.id===port.building.id&&port.kind==='output';const incomingCount=port.kind==='input'?incomingResourceEdges(port.building.id,port.resource).length:0;const active=port.kind==='output'?outgoingResource(port.building.id,port.resource).length>0:incomingCount>0;const color=({gear:'#f0b65d',assembly:'#b58bff',circuit:'#55e4ea',alloy:'#f4d18a'})[port.resource]||'#b58bff';const r=state.tool==='resourceWire'?Math.max(6,7*state.zoom):Math.max(3.5,4.5*state.zoom);
+      ctx.save();ctx.shadowColor=color;ctx.shadowBlur=state.tool==='resourceWire'?12:4;ctx.fillStyle=({gear:'#805421',assembly:'#51377c',circuit:'#155969',alloy:'#73542b'})[port.resource]||'#51377c';ctx.strokeStyle=color;ctx.lineWidth=state.tool==='resourceWire'?2:1.4;ctx.beginPath();ctx.arc(port.x,port.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+      if(state.tool==='resourceWire'){ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(port.kind==='output'?'O':(incomingCount?String(Math.min(9,incomingCount)):'I'),port.x,port.y+.3);}else if(port.kind==='input'&&incomingCount>1&&state.zoom>.55){ctx.fillStyle='#07111c';ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(port.x+8,port.y-8,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.min(9,incomingCount)),port.x+8,port.y-8);}if(pending){ctx.strokeStyle='#fff0a5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(port.x,port.y,r+5,0,Math.PI*2);ctx.stroke();}ctx.restore();
+    }
+  }
+  function drawPreview(){
+    if(!state.tool||state.tool==='wire'||state.tool==='resourceWire'||!state.hover)return;
+    const x=Math.round(state.hover.x),y=Math.round(state.hover.y),check=canPlace(state.tool,x,y),cost=BUILD_COST[state.tool]??0,apCost=AP_COST[state.tool]??0,affordable=buildEnergyTotals().available+EPS>=cost&&state.advancedPoints+EPS>=apCost,valid=check.ok&&affordable;
+    const meta=META[state.tool],p=worldToScreen(x,y),w=meta.w*CELL*state.zoom,h=meta.h*CELL*state.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle=valid?'rgba(101,237,194,.13)':'rgba(255,105,105,.14)';ctx.strokeStyle=valid?'#65edc2':'#ff7777';ctx.lineWidth=2;ctx.setLineDash([6,4]);roundRect(ctx,-w/2,-h/2,w,h,6);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=valid?'#aaffdd':'#ffb0b0';ctx.font=`800 ${Math.max(9,11*state.zoom)}px system-ui`;ctx.textAlign='center';const label=!check.ok?'CANNOT PLACE':!affordable?(state.advancedPoints+EPS<apCost?`NEED ${apCost} AP`:`NEED ${cost} ENERGY`):apCost?`${meta.label} · ${apCost} AP`:`${meta.label} · ${cost} ENERGY`;ctx.fillText(label,0,4);ctx.restore();
+  }
+  function drawHoverHighlight(){
+    if(state.tool||!state.hover)return;const b=buildingAt(state.hover);if(!b)return;const p=worldToScreen(b.x,b.y),w=b.w*CELL*state.zoom,h=b.h*CELL*state.zoom;ctx.save();ctx.strokeStyle=isBatteryType(b)?'#f3bd68':b.type==='gearStorage'||b.type==='gearFactory'?'#f0b65d':b.type==='assemblyFactory'||b.type==='deliveryDrone'?'#b58bff':b.type==='alloyFoundry'?'#f4d18a':'#8be9ef';ctx.lineWidth=2.2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.setLineDash([6,4]);roundRect(ctx,p.x-w/2-3,p.y-h/2-3,w+6,h+6,8);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  }
+  function openBatteryModal(b){if(!isBatteryType(b))return;document.getElementById('batteryModalTitle').textContent=b.type==='megaBattery'?'Set Mega Battery Output':'Set Output Limit';state.modalBatteryId=b.id;const slider=document.getElementById('batteryOutputSlider');slider.value=String(clamp(Math.round(b.outputRate||1),1,100));document.getElementById('modalOutputValue').textContent=slider.value;document.getElementById('batteryModal').classList.remove('hiddenpanel');refreshBatteryModal();slider.focus();draw();}
+  function refreshBatteryModal(){const b=getBuilding(state.modalBatteryId);if(!isBatteryType(b))return;const flow=calculateFlow();document.getElementById('modalStored').textContent=`${Math.floor(b.stored)} / ${b.capacity}`;document.getElementById('modalInput').textContent=`${(flow.bankRates[b.id]||0).toFixed(1)} energy/sec`;document.getElementById('modalOutputValue').textContent=String(Math.round(b.outputRate||1));const actual=flow.bankOutputRates[b.id]||0,hasOutput=outgoingPower(b.id).length>0;document.getElementById('modalActualOutput').textContent=actual>0?`${actual.toFixed(1)} energy/sec · ACTIVE`:hasOutput?`0 energy/sec · NEED ${Math.round(b.outputRate||1)} STORED OR DOWNSTREAM POWER TOO LOW`:'0 energy/sec · NOT CONNECTED';}
+  function setBatteryOutput(value){const b=getBuilding(state.modalBatteryId);if(!isBatteryType(b))return;b.outputRate=clamp(Math.round(Number(value)||1),1,100);const slider=document.getElementById('batteryOutputSlider');slider.value=String(b.outputRate);document.getElementById('modalOutputValue').textContent=String(b.outputRate);updateUI();draw();refreshBatteryModal();}
+  function closeBatteryModal(){state.modalBatteryId=null;document.getElementById('batteryModal').classList.add('hiddenpanel');draw();}
+  function openGearModal(b){if(!b||b.type!=='gearStorage')return;state.modalGearId=b.id;const slider=document.getElementById('gearOutputSlider');slider.value=String(clamp(Math.round(b.outputRate||4),1,100));document.getElementById('gearOutputValue').textContent=slider.value;document.getElementById('gearModal').classList.remove('hiddenpanel');refreshGearModal();slider.focus();draw();}
+  function refreshGearModal(){const b=getBuilding(state.modalGearId);if(!b||b.type!=='gearStorage')return;const rf=state.resourceFlow;document.getElementById('gearModalStored').textContent=`${Math.floor(b.stored)} / ${b.capacity}`;document.getElementById('gearModalInput').textContent=`${(rf.gearInputs[b.id]||0).toFixed(1)} gears/sec`;document.getElementById('gearOutputValue').textContent=String(Math.round(b.outputRate||4));const actual=rf.sourceDraws[b.id]||0,hasOut=outgoingResource(b.id,'gear').length>0;document.getElementById('gearModalActualOutput').textContent=actual>0?`${actual.toFixed(1)} gears/sec · ACTIVE`:hasOut?`0 gears/sec · WAITING FOR ${Math.round(b.outputRate||4)} GEARS`:'0 gears/sec · NOT CONNECTED';}
+  function setGearOutput(value){const b=getBuilding(state.modalGearId);if(!b||b.type!=='gearStorage')return;b.outputRate=clamp(Math.round(Number(value)||4),1,100);const slider=document.getElementById('gearOutputSlider');slider.value=String(b.outputRate);document.getElementById('gearOutputValue').textContent=String(b.outputRate);updateUI();draw();refreshGearModal();}
+  function closeGearModal(){state.modalGearId=null;document.getElementById('gearModal').classList.add('hiddenpanel');draw();}
+  function draw(){if(!state.w||!state.h)return;ctx.setTransform(state.dpr,0,0,state.dpr,0,0);drawBackground();drawGrid();drawWires();drawCore();for(const b of state.buildings)drawBuilding(b);drawHoverHighlight();drawPorts();drawPreview();const c=screenToWorld(state.w/2,state.h/2);coord.textContent=`GRID: X ${String(Math.round(c.x)).padStart(3,'0')} · Y ${String(Math.round(c.y)).padStart(3,'0')} | ZOOM: ${Math.round(state.zoom*100)}%`;}
+  function cardStyle(){return 'padding:8px 9px;margin-top:6px;border:1px solid rgba(112,167,197,.16);border-radius:8px;background:rgba(19,41,58,.38)';}
+  function updateUI(){
+    const flow=calculateFlow(),storage=totalStorage(),budget=buildEnergyTotals(),banks=allBatteryBanks(),gens=byType('generator'),gFactories=byType('gearFactory'),gStores=byType('gearStorage'),aFactories=byType('assemblyFactory'),drones=byType('deliveryDrone'),cFactories=byType('circuitFactory'),foundries=byType('alloyFoundry');
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    set('topRate','5.0 /s');set('topStored',`${Math.floor(budget.available)} energy`);set('topBankStored',`${Math.floor(storage.stored)} / ${storage.capacity}`);set('topAdvancedPoints',String(Math.floor(state.advancedPoints)));
+    set('coreGenStat','5.0 /s');set('coreReserveStat',`${Math.floor(core.stored)} / ${core.capacity}`);document.getElementById('coreMeter').style.width=`${clamp(core.stored/core.capacity*100,0,100)}%`;set('activeGenStat',String(flow.activeGenerators.size));set('bankCountStat',String(banks.length));set('connectedStat',String(Math.max(0,flow.connected.size-1)));
+    set('buildEnergyStat',`${Math.floor(budget.available)} / ${budget.capacity}`);document.getElementById('buildEnergyMeter').style.width=budget.capacity?`${clamp(budget.available/budget.capacity*100,0,100)}%`:'0%';
+    set('storedStat',`${Math.floor(storage.stored)} / ${storage.capacity}`);set('chargeRateStat',`${flow.totalRate.toFixed(1)} / sec`);set('batteryOutputStat',`${flow.totalOutputRate.toFixed(1)} / sec`);document.getElementById('storedMeter').style.width=storage.capacity?`${clamp(storage.stored/storage.capacity*100,0,100)}%`:'0%';
+    const notice=document.getElementById('networkNotice');notice.textContent=`The Core outputs 5 energy/sec. Normal Batteries store 1,000; Mega Batteries store 10,000. Generators double incoming power. Gear, Circuit, and Alloy factories need their full power input to run.`;notice.classList.toggle('good',banks.length>0||gFactories.some(b=>flow.activeGearFactories.has(b.id)));
+    set('footerStatus',`ENERGY ${Math.floor(budget.available)} · CORE 5.0 E/s · BANK IN ${flow.totalRate.toFixed(1)}/s · ADV POINTS ${Math.floor(state.advancedPoints)}`);
+    const bankList=document.getElementById('bankList');bankList.innerHTML=banks.length?banks.map((b,i)=>{const r=flow.bankRates[b.id]||0,out=flow.bankOutputRates[b.id]||0,hasOut=outgoingPower(b.id).length>0;return `<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${b.type==='megaBattery'?'MEGA BATTERY':'BATTERY'} ${i+1}</strong><strong style="color:#9aeed6">${Math.floor(b.stored)} / ${b.capacity}</strong></div><div class="meter"><span style="width:${clamp(b.stored/b.capacity*100,0,100)}%"></span></div><div class="miniLine">IN ${r.toFixed(1)}/s · OUT ${out.toFixed(1)}/s (SET ${b.outputRate}/s)${hasOut&&out===0?' · WAITING':''}</div><button class="btn bankEdit" data-battery="${b.id}" style="margin-top:7px;width:100%;padding:6px">SET OUTPUT RATE (E)</button></div>`;}).join(''):'No Battery Banks installed yet.';
+    const genList=document.getElementById('generatorList');genList.innerHTML=gens.length?gens.map((b,i)=>{const input=flow.inputRates[b.id]||0,output=flow.rates[b.id]||0,active=flow.activeGenerators.has(b.id);return `<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between;gap:8px"><strong>GENERATOR ${i+1}</strong><strong style="color:${active?'#9aeed6':'#8ba8ba'}">${active?'ACTIVE ×2':'NO POWER'}</strong></div><div class="miniLine">IN ${input.toFixed(2)}/s → OUT ${output.toFixed(2)}/s · COST 15</div></div>`;}).join(''):'No Generators installed yet.';
+    const gearFactoryList=document.getElementById('gearFactoryList');gearFactoryList.innerHTML=gFactories.length?gFactories.map((b,i)=>{const input=flow.inputRates[b.id]||0,active=flow.activeGearFactories.has(b.id);return `<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>GEAR FACTORY ${i+1}</strong><strong style="color:${active?'#9aeed6':'#f0bd73'}">${active?'RUNNING':'WAITING FOR 2 E/s'}</strong></div><div class="miniLine">POWER IN ${input.toFixed(1)}/s · OUTPUT BUFFER ${Math.floor(b.gearBuffer)} GEARS · +1 GEAR/s</div></div>`;}).join(''):'No Gear Factories installed yet.';
+    const gearStorageList=document.getElementById('gearStorageList');gearStorageList.innerHTML=gStores.length?gStores.map((b,i)=>{const incoming=state.resourceFlow.gearInputs[b.id]||0,outgoingRate=state.resourceFlow.sourceDraws[b.id]||0,inputCount=incomingResourceEdges(b.id,'gear').length;return `<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>GEAR STORAGE ${i+1}</strong><strong style="color:#f3c477">${Math.floor(b.stored)} / ${b.capacity}</strong></div><div class="meter"><span style="width:${clamp(b.stored/b.capacity*100,0,100)}%;background:linear-gradient(90deg,#bd873e,#f6d18b)"></span></div><div class="miniLine">${inputCount} INPUT SOURCE${inputCount===1?'':'S'} · ${incoming.toFixed(1)} GEARS/s · OUTPUT ${outgoingRate.toFixed(1)}/s (SET ${b.outputRate}/s)</div><button class="btn gearEdit" data-gear="${b.id}" style="margin-top:7px;width:100%;padding:6px">SET GEAR OUTPUT (E)</button></div>`;}).join(''):'No Gear Storages installed yet.';
+    const assemblyList=document.getElementById('assemblyFactoryList');assemblyList.innerHTML=aFactories.length?aFactories.map((b,i)=>`<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>ASSEMBLY FACTORY ${i+1}</strong><strong style="color:#c5a7ff">${Math.floor(b.assemblyStored)} ASSEMBLY</strong></div><div class="miniLine">${incomingResourceEdges(b.id,'gear').length} GEAR SOURCES · INPUT BUFFER ${Math.floor(b.gearBuffer)} GEARS · 4 GEARS → 1 ASSEMBLY GEAR · TOTAL MADE ${b.totalAssembled}</div></div>`).join(''):'No Assembly Gear Factories installed yet.';
+    const droneList=document.getElementById('deliveryDroneList');droneList.innerHTML=drones.length?drones.map((b,i)=>`<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>DELIVERY DRONE ${i+1}</strong><strong style="color:#c5a7ff">SELLING</strong></div><div class="miniLine">${incomingResourceEdges(b.id,'assembly').length} ASSEMBLY SOURCES · BUFFER ${(b.assemblyBuffer||0).toFixed(1)} · SOLD ${b.totalSold} · ADVANCED POINTS +${b.totalSold*10}</div></div>`).join(''):'No Delivery Drones installed yet.';
+    const circuitList=document.getElementById('circuitFactoryList');circuitList.innerHTML=cFactories.length?cFactories.map((b,i)=>`<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>CIRCUIT FACTORY ${i+1}</strong><strong style="color:${flow.activeCircuitFactories.has(b.id)?'#9aeed6':'#f0bd73'}">${flow.activeCircuitFactories.has(b.id)?'RUNNING':'WAITING FOR 3 E/s'}</strong></div><div class="miniLine">POWER ${(flow.inputRates[b.id]||0).toFixed(1)}/s · GEAR BUFFER ${Math.floor(b.gearBuffer)} · CIRCUITS ${Math.floor(b.circuitStored)}/${b.circuitCapacity} · 2 GEARS → 1 CIRCUIT</div></div>`).join(''):'No Circuit Factories installed yet.';
+    const alloyList=document.getElementById('alloyFoundryList');alloyList.innerHTML=foundries.length?foundries.map((b,i)=>`<div style="${cardStyle()}"><div style="display:flex;justify-content:space-between"><strong>ALLOY FOUNDRY ${i+1}</strong><strong style="color:${flow.activeAlloyFoundries.has(b.id)?'#9aeed6':'#f0bd73'}">${flow.activeAlloyFoundries.has(b.id)?'RUNNING':'WAITING FOR 5 E/s'}</strong></div><div class="miniLine">POWER ${(flow.inputRates[b.id]||0).toFixed(1)}/s · ASSEMBLY BUFFER ${Math.floor(b.assemblyBuffer)} · ALLOY ${Math.floor(b.alloyStored)}/${b.alloyCapacity} · 1 ASSEMBLY → 1 ALLOY</div></div>`).join(''):'No Alloy Foundries installed yet.';
+    document.querySelectorAll('.builditem[data-tool]').forEach(el=>el.classList.toggle('selected',el.dataset.tool===state.tool));
+    document.getElementById('cancelTool').disabled=!state.tool&&!state.wireSource&&!state.resourceWireSource;
+    const hint=document.getElementById('toolHint');
+    if(state.tool==='wire')hint.textContent=state.wireSource?'Click a green POWER INPUT port to finish the power wire.':'Connect blue Power OUTPUT → green Power INPUT. Gear Factory uses 2 power/sec.';
+    else if(state.tool==='resourceWire')hint.textContent=state.resourceWireSource?`Click a matching ${state.resourceWireSource.resource.toUpperCase()} INPUT port to finish the resource link.`:'Connect matching GEAR, ASSEMBLY, CIRCUIT, or ALLOY ports. Multiple incoming sources are combined.';
+    else if(state.tool==='generator')hint.textContent='Power Generator · 2×2 · Cost 15 Build Energy. Doubles the exact power rate received from its input.';
+    else if(state.tool==='battery')hint.textContent='Battery Bank · 2×2 · Cost 10 Build Energy. Stores 1,000 energy. Press E to set its output rate (1–100/s).';
+    else if(state.tool==='gearFactory')hint.textContent='Gear Factory · 2×2 · Cost 25 Build Energy. Connect POWER INPUT. If it receives at least 2 energy/sec for the full second, it produces 1 Gear.';
+    else if(state.tool==='gearStorage')hint.textContent='Gear Storage · 2×2 · Cost 20 Build Energy. Stores 1,000 Gears. Press E to set exact output amount (1–100 gears/sec).';
+    else if(state.tool==='assemblyFactory')hint.textContent='Assembly Gear Factory · 2×2 · Cost 40 Build Energy. Takes 4 Gears to make 1 Assembly Gear. It can buffer partial inputs.';
+    else if(state.tool==='deliveryDrone')hint.textContent='Delivery Drone · 2×2 · Cost 50 Build Energy. Connect an ASSEMBLY output. It sells each Assembly Gear for 10 Advanced Points.';
+    else if(state.tool==='circuitFactory')hint.textContent='Circuit Factory · 2×2 · Cost 20 AP. Needs 3 power/sec and 2 Gears to produce 1 Circuit. Stores up to 1,000 Circuits in its output buffer.';
+    else if(state.tool==='alloyFoundry')hint.textContent='Alloy Foundry · 2×2 · Cost 35 AP. Needs 5 power/sec and 1 Assembly Gear to produce 1 Alloy Plate. Stores up to 1,000 Alloy Plates.';
+    else if(state.tool==='megaBattery')hint.textContent='Mega Battery Bank · 3×3 · Cost 65 AP. Stores 10,000 energy and works like a normal battery with input/output ports.';
+    else hint.textContent='Select a building to place it, a Power Wire to connect electrical ports, or a Resource Conveyor to move Gears, Assembly Gears, Circuits, and Alloy Plates. Hover a Battery Bank or Gear Storage and press E to set its output.';
+    if(state.modalBatteryId)refreshBatteryModal();if(state.modalGearId)refreshGearModal();
+  }
+  function setTool(tool){state.tool=state.tool===tool?null:tool;state.wireSource=null;state.resourceWireSource=null;updateUI();draw();if(state.tool==='wire')toast('Power Wire: select a blue OUTPUT, then a green INPUT.');else if(state.tool==='resourceWire')toast('Resource Conveyor: connect a resource OUTPUT to a matching INPUT (Gear, Assembly, Circuit, or Alloy).');else if(state.tool)toast(`${META[tool].name} selected. Cost: ${AP_COST[tool]?AP_COST[tool]+' Advanced Points':(BUILD_COST[tool]||0)+' Build Energy'}.`);}
+  function handlePowerWireClick(sx,sy){
+    const port=powerPortAt(sx,sy);if(!port){if(state.wireSource){state.wireSource=null;toast('Power wire cancelled.');updateUI();draw();}else toast('Click a blue POWER OUTPUT port.');return;}
+    if(!state.wireSource){if(port.kind!=='output'){toast('Start from a blue POWER OUTPUT port.','error');return;}state.wireSource=port.building.id;toast(`${port.building.name} output selected. Click a green POWER INPUT.`,'good');updateUI();draw();return;}
+    if(port.kind==='output'){state.wireSource=port.building.id;toast(`${port.building.name} output selected. Click a POWER INPUT.`);updateUI();draw();return;}
+    connectPowerPorts(state.wireSource,port.building.id);
+  }
+  function connectPowerPorts(fromId,toId){
+    const from=getBuilding(fromId),to=getBuilding(toId);if(!from||!to){toast('That power connection is unavailable.','error');return false;}
+    if(!['core','generator'].includes(from.type)&&!isBatteryType(from)){toast('Only the Core, Generators, and Battery Banks have power outputs.','error');return false;}
+    if(!['generator','gearFactory','circuitFactory','alloyFoundry'].includes(to.type)&&!isBatteryType(to)){toast('That building does not have a power input.','error');return false;}
+    if(fromId===toId){toast('A building cannot connect to itself.','error');return false;}
+    if(hasIncomingPower(toId)){toast(`${to.name} already has a power input wire.`,'error');return false;}
+    if(wouldCycle(fromId,toId,state.connections)){toast('That wire would create a power loop.','error');return false;}
+    state.connections.push({from:fromId,to:toId});state.wireSource=null;calculateFlow();updateUI();draw();toast(`${from.name} → ${to.name} power connection added.`,'good');return true;
+  }
+  function handleResourceWireClick(sx,sy){
+    const port=resourcePortAt(sx,sy);if(!port){if(state.resourceWireSource){state.resourceWireSource=null;toast('Resource link cancelled.');updateUI();draw();}else toast('Click a matching resource OUTPUT port.');return;}
+    if(!state.resourceWireSource){if(port.kind!=='output'){toast('Start from a resource OUTPUT port.','error');return;}state.resourceWireSource={id:port.building.id,resource:port.resource};toast(`${port.resource.toUpperCase()} output selected. Click a matching input.`,'good');updateUI();draw();return;}
+    if(port.kind==='output'){state.resourceWireSource={id:port.building.id,resource:port.resource};toast(`${port.resource.toUpperCase()} output selected. Click a matching input.`);updateUI();draw();return;}
+    connectResourcePorts(state.resourceWireSource.id,port.building.id,state.resourceWireSource.resource,port.resource);
+  }
+  function connectResourcePorts(fromId,toId,fromResource,toResource){
+    const from=getBuilding(fromId),to=getBuilding(toId);if(!from||!to){toast('That resource connection is unavailable.','error');return false;}
+    if(fromResource!==toResource){toast('Resource types must match. Connect Gear to Gear, Assembly Gear to Assembly Gear, Circuit to Circuit, or Alloy to Alloy.','error');return false;}
+    if(fromId===toId){toast('A building cannot connect to itself.','error');return false;}
+    const canOutput=(from.type==='gearFactory'&&fromResource==='gear')||(from.type==='gearStorage'&&fromResource==='gear')||(from.type==='assemblyFactory'&&fromResource==='assembly')||(from.type==='circuitFactory'&&fromResource==='circuit')||(from.type==='alloyFoundry'&&fromResource==='alloy');
+    const canInput=(to.type==='gearStorage'&&toResource==='gear')||(to.type==='assemblyFactory'&&toResource==='gear')||(to.type==='circuitFactory'&&toResource==='gear')||((to.type==='deliveryDrone'||to.type==='alloyFoundry')&&toResource==='assembly');
+    if(!canOutput||!canInput){toast('Those two buildings do not have matching resource ports.','error');return false;}
+    if(state.resourceConnections.some(e=>e.from===fromId&&e.to===toId&&e.resource===fromResource)){toast('That exact resource connection already exists. You can connect a different source to this same input.','error');return false;}
+    if(wouldCycle(fromId,toId,state.resourceConnections)){toast('That link would create a resource loop.','error');return false;}
+    state.resourceConnections.push({from:fromId,to:toId,resource:fromResource});state.resourceWireSource=null;calculateResourceFlow();updateUI();draw();const count=incomingResourceEdges(toId,toResource).length;toast(`${from.name} → ${to.name} connected. ${to.name} now has ${count} incoming ${toResource} line${count===1?'':'s'}; their flows are added together.`,'good');return true;
+  }
+  function handleCategory(category){state.category=category;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.category===category));for(const id of ['powerItems','coreItems','structureItems','logisticsItems','advancedItems'])document.getElementById(id).hidden=false;document.getElementById('powerItems').hidden=category!=='power';document.getElementById('coreItems').hidden=category!=='core';document.getElementById('structureItems').hidden=category!=='structures';document.getElementById('logisticsItems').hidden=category!=='logistics';document.getElementById('advancedItems').hidden=category!=='advanced';}
+  function placeAt(sx,sy){const w=screenToWorld(sx,sy);addBuilding(state.tool,Math.round(w.x),Math.round(w.y));}
+
+  // Canvas interaction
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==1&&e.button!==2)return;const rect=canvas.getBoundingClientRect(),sx=e.clientX-rect.left,sy=e.clientY-rect.top;if(e.button===2||e.button===1||e.shiftKey||!state.tool){state.drag=true;state.lastX=e.clientX;state.lastY=e.clientY;canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);return;}if(state.tool==='wire')handlePowerWireClick(sx,sy);else if(state.tool==='resourceWire')handleResourceWireClick(sx,sy);else placeAt(sx,sy);});
+  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),sx=e.clientX-rect.left,sy=e.clientY-rect.top;state.mouse={x:sx,y:sy};state.hover=screenToWorld(sx,sy);if(state.drag){const dx=e.clientX-state.lastX,dy=e.clientY-state.lastY;state.lastX=e.clientX;state.lastY=e.clientY;state.x-=dx/(CELL*state.zoom);state.y-=dy/(CELL*state.zoom);}draw();});
+  function stopDrag(){state.drag=false;canvas.classList.remove('dragging');}canvas.addEventListener('pointerleave',()=>{if(!state.drag){state.hover=null;draw();}});canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top,before=screenToWorld(mx,my);state.zoom=clamp(state.zoom*(e.deltaY<0?1.12:.89),.25,2.1);const after=screenToWorld(mx,my);state.x+=before.x-after.x;state.y+=before.y-after.y;draw();},{passive:false});
+
+  document.getElementById('resetView').addEventListener('click',()=>{state.x=0;state.y=0;state.zoom=.92;draw();});
+  document.getElementById('togglePanels').addEventListener('click',e=>{state.panels=!state.panels;document.getElementById('corePanel').classList.toggle('hiddenpanel',!state.panels);document.getElementById('buildPanel').classList.toggle('hiddenpanel',!state.panels);e.currentTarget.textContent=state.panels?'HIDE PANELS':'SHOW PANELS';});
+  document.getElementById('cancelTool').addEventListener('click',()=>{state.tool=null;state.wireSource=null;state.resourceWireSource=null;updateUI();draw();toast('Build tool cancelled.');});
+  document.getElementById('saveCoreName').addEventListener('click',()=>{const value=document.getElementById('coreName').value.trim()||'Power Core';document.getElementById('coreName').value=value;core.name=value;document.getElementById('coreNameLabel').textContent=value;draw();toast('Core name updated.','good');});
+  const buildPanel=document.getElementById('buildPanel');
+  buildPanel.addEventListener('click',e=>{
+    const tab=e.target.closest('.tab[data-category]');
+    if(tab&&buildPanel.contains(tab)){handleCategory(tab.dataset.category);return;}
+    const item=e.target.closest('.builditem[data-tool]');
+    if(item&&buildPanel.contains(item)&&!item.disabled){setTool(item.dataset.tool);}
+  });
+  document.getElementById('batteryOutputSlider').addEventListener('input',e=>setBatteryOutput(e.target.value));
+  document.getElementById('closeBatteryModal').addEventListener('click',closeBatteryModal);document.getElementById('doneBatteryModal').addEventListener('click',closeBatteryModal);document.getElementById('batteryModal').addEventListener('click',e=>{if(e.target.id==='batteryModal')closeBatteryModal();});
+  document.getElementById('gearOutputSlider').addEventListener('input',e=>setGearOutput(e.target.value));
+  document.getElementById('closeGearModal').addEventListener('click',closeGearModal);document.getElementById('doneGearModal').addEventListener('click',closeGearModal);document.getElementById('gearModal').addEventListener('click',e=>{if(e.target.id==='gearModal')closeGearModal();});
+  document.getElementById('bankList').addEventListener('click',e=>{const button=e.target.closest('[data-battery]');if(button){const b=getBuilding(button.dataset.battery);if(b)openBatteryModal(b);}});
+  document.getElementById('gearStorageList').addEventListener('click',e=>{const button=e.target.closest('[data-gear]');if(button){const b=getBuilding(button.dataset.gear);if(b)openGearModal(b);}});
+  window.addEventListener('keydown',e=>{
+    if(state.modalBatteryId){if(e.key==='Escape'){e.preventDefault();closeBatteryModal();return;}if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(e.key)){e.preventDefault();const b=getBuilding(state.modalBatteryId);if(b)setBatteryOutput((b.outputRate||1)+((e.key==='ArrowRight'||e.key==='ArrowUp')?1:-1));return;}return;}
+    if(state.modalGearId){if(e.key==='Escape'){e.preventDefault();closeGearModal();return;}if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(e.key)){e.preventDefault();const b=getBuilding(state.modalGearId);if(b)setGearOutput((b.outputRate||4)+((e.key==='ArrowRight'||e.key==='ArrowUp')?1:-1));return;}return;}
+    if(e.key==='Escape'){state.tool=null;state.wireSource=null;state.resourceWireSource=null;updateUI();draw();return;}
+    if((e.key==='e'||e.key==='E')&&!state.tool&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){const b=buildingAt(state.hover);if(isBatteryType(b)){e.preventDefault();openBatteryModal(b);}else if(b?.type==='gearStorage'){e.preventDefault();openGearModal(b);}return;}
+    if((e.key==='Delete'||e.key==='Backspace')&&!state.tool&&!['INPUT','TEXTAREA','RANGE'].includes(document.activeElement?.tagName)){e.preventDefault();const b=buildingAt(state.hover);if(b)removeBuilding(b.id);else if(state.resourceConnections.length||state.connections.length)removeLastWire();return;}
+  });
+  window.addEventListener('resize',resize);
+  if(typeof ResizeObserver!=='undefined'){const workspaceObserver=new ResizeObserver(()=>resize());workspaceObserver.observe(workspace);}
+  calculateFlow();calculateResourceFlow();updateUI();resize();setInterval(()=>tickPower(performance.now()),100);
+
+  // A small test surface is available only when the page is opened with ?test=1.
+  if(new URLSearchParams(location.search).has('test'))window.ProjectCoreTest={state,core,GRID,AP_COST,addBuilding,getBuilding,connectPowerPorts,connectResourcePorts,calculateFlow,calculateResourceFlow,applyPowerSecond,applyResourceSecond,stepSecond(){const f=calculateFlow();applyPowerSecond(f);applyResourceSecond();updateUI();draw();return{flow:f,resourceFlow:state.resourceFlow,advancedPoints:state.advancedPoints};},reset(){state.buildings=[];state.connections=[];state.resourceConnections=[];state.nextId=1;state.advancedPoints=0;core.stored=10;state.powerAccumulator=0;state.flow={rates:{},inputRates:{},edgeRates:{},activeGenerators:new Set(),activeGearFactories:new Set(),activeCircuitFactories:new Set(),activeAlloyFoundries:new Set(),underpoweredFactories:new Set(),underpoweredGearFactories:new Set(),connected:new Set(),bankRates:{},bankOutputRates:{},bankDraws:{},totalRate:0,totalOutputRate:0};state.resourceFlow={edgeRates:{},gearInputs:{},assemblyInputs:{},circuitInputs:{},alloyInputs:{},sourceDraws:{},totalGearRate:0,totalAssemblyRate:0,totalCircuitRate:0,totalAlloyRate:0};updateUI();draw();}};
+})();
+
+</script>
+</body>
+</html>
